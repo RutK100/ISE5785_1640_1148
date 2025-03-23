@@ -12,7 +12,7 @@ public abstract class Geometry
     /**
      * Method to get the normal vector at a given point on the geometry.
      *
-     * @param point the point on the geometry where the normal is calculated
+     * @param point the point on the geometry where the normal is calculated 
      *
      * @return the normal vector at the given point
      */
