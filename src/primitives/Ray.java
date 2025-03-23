@@ -1,0 +1,54 @@
+package primitives;
+
+/**
+ * Class representing a ray in 3D space.
+ */
+public class Ray {
+
+    /**
+     * The starting point (head) of the ray.
+     */
+    private final Point head;
+
+    /**
+     * The direction vector of the ray.
+     */
+    private final Vector direction;
+
+    /**
+     * Constructor for Ray.
+     *
+     * @param v the direction vector of the ray
+     * @param p the starting point (head) of the ray
+     */
+    public Ray(Vector v, Point p) {
+        this.head = p;
+        this.direction = v;
+    }
+
+    /**
+     * Checks if this ray is equal to another object.
+     *
+     * @param obj the object to compare with
+     * @return true if the object is a Ray with the same head and direction, false otherwise
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Ray otherRay)) return false;
+        return this.head.equals(otherRay.head) && this.direction.equals(otherRay.direction);
+    }
+
+    /**
+     * Returns a string representation of the ray.
+     *
+     * @return a string representation of the ray
+     */
+    @Override
+    public String toString() {
+        return "Ray{" +
+                "head=" + head +
+                ", direction=" + direction +
+                '}';
+    }
+}
