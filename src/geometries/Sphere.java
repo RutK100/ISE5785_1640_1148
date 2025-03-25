@@ -27,7 +27,7 @@ public abstract class Sphere extends RadialGeometry {
     /**
      * Method to get the normal vector at a given point on the sphere.
      *
-     * @return the normal vector at the given point
+     * @return the normal vector at the given point .
      */
     public Vector getNormal() {
         return null;
