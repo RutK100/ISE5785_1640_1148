@@ -18,12 +18,12 @@ public class Ray {
     /**
      * Constructor for Ray.
      *
-     * @param v the direction vector of the ray
+     * @param dir the direction vector of the ray
      * @param p the starting point (head) of the ray
      */
-    public Ray(Vector v, Point p) {
+    public Ray(Vector dir, Point p) {
         this.head = p;
-        this.direction = v;
+        this.direction = dir;
     }
 
     /**

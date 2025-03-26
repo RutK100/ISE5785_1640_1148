@@ -23,12 +23,12 @@ public class Vector extends Point {
     /**
      * Constructor for Vector using a Double3 object.
      *
-     * @param dub the Double3 object representing the coordinates
+     * @param xyz the Double3 object representing the coordinates
      * @throws IllegalArgumentException if the vector is the zero vector
      */
-    public Vector(Double3 dub) {
-        super(dub);
-        if (dub.equals(ZERO)) {
+    public Vector(Double3 xyz) {
+        super(xyz);
+        if (xyz.equals(ZERO)) {
             throw new IllegalArgumentException("zero vector");
         }
     }
@@ -39,8 +39,7 @@ public class Vector extends Point {
      * @return the squared length of the vector
      */
     public double lengthSquared() {
-        double num = this.dotProduct(this);
-        return num;
+      return this.dotProduct(this);
     }
 
     /**
@@ -49,30 +48,28 @@ public class Vector extends Point {
      * @return the length of the vector
      */
     public double length() {
-        double lengthVector = Math.sqrt(this.lengthSquared());
-        return lengthVector;
+       return Math.sqrt(this.lengthSquared());
     }
 
     /**
      * Adds another vector to this vector and returns a new vector.
      *
-     * @param v the vector to add
+     * @param vector the vector to add
      * @return a new vector resulting from the addition
      */
-    public Vector add(Vector v) {
-        Vector tempV = new Vector(this.xyz.d1() + v.xyz.d1(), this.xyz.d2() + v.xyz.d2(), this.xyz.d3() + v.xyz.d3());
-        return tempV;
+    public Vector add(Vector vector) {
+        return new Vector(xyz.d1() + vector.xyz.d1(), xyz.d2() + vector.xyz.d2(), xyz.d3() + vector.xyz.d3());
+
     }
 
     /**
      * Scales this vector by a given factor and returns a new vector.
      *
-     * @param num the scaling factor
+     * @param skalar the scaling factor
      * @return a new vector resulting from the scaling
      */
-    public Vector scale(double num) {
-        Vector tempV = new Vector(num * this.xyz.d1(), num * this.xyz.d2(), num * this.xyz.d3());
-        return tempV;
+    public Vector scale(double skalar) {
+        return new Vector(skalar *xyz.d1(), skalar *xyz.d2(), skalar * xyz.d3());
     }
 
     /**
@@ -81,10 +78,10 @@ public class Vector extends Point {
      * @param v1 the vector to dot with
      * @return the dot product of the two vectors
      */
-    public double dotProduct(Vector v1) {
-        double a = v1.xyz.d1() * this.xyz.d1();
-        double b = v1.xyz.d2() * this.xyz.d2();
-        double c = v1.xyz.d3() * this.xyz.d3();
+    public double dotProduct(Vector vector) {
+        double a = vector.xyz.d1() * xyz.d1();
+        double b = vector.xyz.d2() * xyz.d2();
+        double c = vector.xyz.d3() * xyz.d3();
         return (a + b + c);
     }
 
@@ -94,10 +91,10 @@ public class Vector extends Point {
      * @param v the vector to cross with
      * @return a new vector resulting from the cross product
      */
-    public Vector crossProduct(Vector v) {
-        double x = this.xyz.d2() * v.xyz.d3() - this.xyz.d3() * v.xyz.d2();
-        double y = this.xyz.d3() * v.xyz.d1() - this.xyz.d1() * v.xyz.d3();
-        double z = this.xyz.d1() * v.xyz.d2() - this.xyz.d2() * v.xyz.d1();
+    public Vector crossProduct(Vector vector) {
+        double x = xyz.d2() * vector.xyz.d3() - xyz.d3() * vector.xyz.d2();
+        double y = xyz.d3() * vector.xyz.d1() - xyz.d1() * vector.xyz.d3();
+        double z = xyz.d1() * vector.xyz.d2() - xyz.d2() * vector.xyz.d1();
         return new Vector(x, y, z);
     }
 
@@ -106,10 +103,11 @@ public class Vector extends Point {
      *
      * @return a new normalized vector
      */
+
     public Vector normalize() {
         double num = Math.pow(this.xyz.d1(), 2) + Math.pow(this.xyz.d2(), 2) + Math.pow(this.xyz.d3(), 2);
-        double lengthVector = Math.sqrt(num);
-        Vector newV = new Vector(((this.xyz.d1()) / lengthVector), ((this.xyz.d2()) / lengthVector), ((this.xyz.d3()) / lengthVector));
+        double length = Math.sqrt(num);
+        Vector newV = new Vector(((this.xyz.d1()) / length), ((this.xyz.d2()) / length), ((this.xyz.d3()) / length));
         return newV;
     }
 

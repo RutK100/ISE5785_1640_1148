@@ -30,10 +30,10 @@ public class Point {
     /**
      * Constructor for Point using a Double3 object.
      *
-     * @param tempXyz the Double3 object representing the coordinates
+     * @param xyz the Double3 object representing the coordinates
      */
-    public Point(Double3 tempXyz) {
-        this.xyz = tempXyz;
+    public Point(Double3 xyz) {
+        this.xyz = xyz;
     }
 
     /**
