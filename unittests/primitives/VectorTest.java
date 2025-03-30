@@ -17,6 +17,19 @@ class VectorTest {
     Vector vector5 = new Vector(0 ,4, 3);
 
     /**
+     * Test method for {@link primitives.Vector#subtract(Point)} .
+     * This test checks if the substruct fanction is correct.
+     */
+    @Test
+     void testSubtract() {
+
+        // ============ Equivalence Partitions Tests ==============a
+        assertEquals( new Vector(-1, -2, -3), vector.subtract(vector2));
+        // =============== Boundary Values Tests ==================
+        assertThrows(IllegalArgumentException.class, () -> vector.subtract(vector));
+
+    }
+    /**
      * Test method for {@link primitives.Vector#lengthSquared()}.
      * This test checks if the squared length of a vector is calculated correctly.
      */
