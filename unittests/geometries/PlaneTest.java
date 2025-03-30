@@ -7,11 +7,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PlaneTest {
 
-    Point vector1= new Point();
+   /*Point vector1= new Point();
     Point vector2= new Point();
     Point vector3= new Point();
 
-
+*/
     @Test
     void testGetNormal() {
 
