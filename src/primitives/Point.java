@@ -39,10 +39,10 @@ public class Point {
     /**
      * Adds a vector to this point and returns a new point.
      *
-     * @param v the vector to add
+     * @param vector the vector to add
      * @return a new point resulting from the addition
      */
-    public Point add(Vector v) {
+    public Point add(Vector vector) {
         return new Point(xyz.add(v.xyz));
     }
 
@@ -64,23 +64,23 @@ public class Point {
     /**
      * Calculates the distance to another point.
      *
-     * @param p1 the point to calculate the distance to
+     * @param point the point to calculate the distance to
      * @return the distance to the given point
      */
-    public double distance(Point p1) {
+    public double distance(Point point) {
         return Math.sqrt(distanceSquared(p1));
     }
 
     /**
      * Calculates the squared distance to another point.
      *
-     * @param p1 the point to calculate the squared distance to
+     * @param point the point to calculate the squared distance to
      * @return the squared distance to the given point
      */
-    public double distanceSquared(Point p1) {
-        double sub1 = p1.xyz.d1() - this.xyz.d1();
-        double sub2 = p1.xyz.d2() - this.xyz.d2();
-        double sub3 = p1.xyz.d3() - this.xyz.d3();
+    public double distanceSquared(Point point) {
+        double sub1 = point.xyz.d1() - this.xyz.d1();
+        double sub2 = point.xyz.d2() - this.xyz.d2();
+        double sub3 = point.xyz.d3() - this.xyz.d3();
         return ((sub1 * sub1) + (sub2 * sub2) + (sub3 * sub3));
     }
 

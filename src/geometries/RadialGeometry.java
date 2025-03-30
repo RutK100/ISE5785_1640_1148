@@ -17,13 +17,13 @@ public abstract class RadialGeometry extends Geometry {
     /**
      * Constructor for RadialGeometry.
      *
-     * @param num the radius of the geometry
+     * @param skalar the radius of the geometry
      * @throws IllegalArgumentException if the radius is less than or equal to zero
      */
-    RadialGeometry(double num) {
-        if (num <= 0) {
+    RadialGeometry(double skalar) {
+        if (skalar <= 0) {
             throw new IllegalArgumentException("negative vector");
         }
-        radius = num;
+        radius = skalar;
     }
 }

@@ -22,21 +22,21 @@ public class Tube extends RadialGeometry {
     /**
      * Constructor for Tube.
      *
-     * @param num the radius of the tube
-     * @param r the axis ray of the tube
+     * @param skalar the radius of the tube
+     * @param ray the axis ray of the tube
      */
-    public Tube(double num, Ray r) {
-        super(num);
-        this.axis = r;
+    public Tube(double skalar, Ray ray) {
+        super(skalar);
+        this.axis = ray;
     }
 
     /**
      * Method to get the normal vector at a given point on the tube.
      *
-     * @param p the point on the tube where the normal is calculated
+     * @param point the point on the tube where the normal is calculated
      * @return the normal vector at the given point
      */
-    public Vector getNormal(Point p) {
+    public Vector getNormal(Point point) {
         return null;
     }
 }

@@ -26,8 +26,7 @@ public class Plane {
      */
     Plane(Point p, Vector v) {
         this.q = p;
-        Vector newV = v.normalize();
-        this.normal = newV;
+        this.normal= v.normalize();
     }
 
     /**

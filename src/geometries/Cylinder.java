@@ -12,18 +12,18 @@ public class Cylinder extends Tube {
     /**
      * The height of the cylinder.
      */
-    private final double height;
+    private final double hight;
 
     /**
      * Constructor for Cylinder.
      *
-     * @param h the height of the cylinder
+     * @param hight the height of the cylinder
      * @param num the radius of the tube
-     * @param r the ray representing the axis of the tube
+     * @param ray the ray representing the axis of the tube
      */
-    public Cylinder(double h, double num, Ray r) {
-        super(num, r);
-        height = h;
+    public Cylinder(double hight, double num, Ray ray) {
+        super(num, ray);
+        this.hight = hight;
     }
 
     /**

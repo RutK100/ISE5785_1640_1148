@@ -19,9 +19,9 @@ public abstract class Sphere extends RadialGeometry {
      * @param radius the radius of the sphere
      * @param p the center point of the sphere
      */
-    public Sphere(double radius, Point p) {
+    public Sphere(double radius, Point point) {
         super(radius);
-        this.center = p;
+        this.center = point;
     }
 
     /**

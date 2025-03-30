@@ -72,6 +72,7 @@ public class Vector extends Point {
         return new Vector(skalar *xyz.d1(), skalar *xyz.d2(), skalar * xyz.d3());
     }
 
+
     /**
      * Calculates the dot product of this vector with another vector.
      *
@@ -128,6 +129,7 @@ public class Vector extends Point {
      *
      * @return a string representation of the vector
      */
+
     @Override
     public String toString()
     {
