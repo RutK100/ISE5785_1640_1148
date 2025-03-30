@@ -76,20 +76,22 @@ public class Vector extends Point {
     /**
      * Calculates the dot product of this vector with another vector.
      *
-     * @param v1 the vector to dot with
+     * @param vector the vector to dot with
      * @return the dot product of the two vectors
      */
     public double dotProduct(Vector vector) {
         double a = vector.xyz.d1() * xyz.d1();
         double b = vector.xyz.d2() * xyz.d2();
         double c = vector.xyz.d3() * xyz.d3();
+        if ((a+b+c)==0) {
+            throw new IllegalArgumentException("zero vector");}
         return (a + b + c);
     }
 
     /**
      * Calculates the cross product of this vector with another vector.
      *
-     * @param v the vector to cross with
+     * @param vector the vector to cross with
      * @return a new vector resulting from the cross product
      */
     public Vector crossProduct(Vector vector) {

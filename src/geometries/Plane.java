@@ -21,12 +21,12 @@ public class Plane {
     /**
      * Constructor for Plane using a point and a normal vector.
      *
-     * @param p the point on the plane
-     * @param v the normal vector to the plane
+     * @param point the point on the plane
+     * @param vector the normal vector to the plane
      */
-    Plane(Point p, Vector v) {
-        this.q = p;
-        this.normal= v.normalize();
+    Plane(Point point, Vector vector) {
+        this.q = point;
+        this.normal= vector.normalize();
     }
 
     /**

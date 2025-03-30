@@ -19,11 +19,11 @@ public class Ray {
      * Constructor for Ray.
      *
      * @param dir the direction vector of the ray
-     * @param p the starting point (head) of the ray
+     * @param point the starting point (head) of the ray
      */
-    public Ray(Vector dir, Point p) {
-        this.head = p;
-        this.direction = dir;
+    public Ray(Vector dir, Point point) {
+        this.head = point;
+        direction = dir.normalize();
     }
 
     /**

@@ -43,7 +43,7 @@ public class Point {
      * @return a new point resulting from the addition
      */
     public Point add(Vector vector) {
-        return new Point(xyz.add(v.xyz));
+        return new Point(xyz.add(vector.xyz));
     }
 
     /**
@@ -68,7 +68,7 @@ public class Point {
      * @return the distance to the given point
      */
     public double distance(Point point) {
-        return Math.sqrt(distanceSquared(p1));
+        return Math.sqrt(distanceSquared(point));
     }
 
     /**
