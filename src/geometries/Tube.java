@@ -37,6 +37,8 @@ public class Tube extends RadialGeometry {
      * @return the normal vector at the given point
      */
     public Vector getNormal(Point point) {
-        return null;
+
+        double  scalaeOnRay=( point.subtract(axis.getHead())).dotProduct(axis.getDirection());
+        return point.subtract(axis.getPoint(scalaeOnRay)).normalize();
     }
 }

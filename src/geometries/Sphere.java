@@ -6,7 +6,7 @@ import primitives.Vector;
 /**
  * Abstract class representing a sphere in 3D space.
  */
-public abstract class Sphere extends RadialGeometry {
+public class Sphere extends RadialGeometry {
 
     /**
      * The center point of the sphere.
@@ -17,7 +17,7 @@ public abstract class Sphere extends RadialGeometry {
      * Constructor for Sphere.
      *
      * @param radius the radius of the sphere
-     * @param p the center point of the sphere
+     * @param point the center point of the sphere
      */
     public Sphere(double radius, Point point) {
         super(radius);
@@ -29,7 +29,11 @@ public abstract class Sphere extends RadialGeometry {
      *
      * @return the normal vector at the given point .
      */
-    public Vector getNormal() {
-        return null;
+
+
+    @Override
+    public Vector getNormal(Point point) {
+
+        return (point.subtract(center)).normalize();
     }
 }

@@ -39,6 +39,9 @@ public class Plane {
     Plane(Point p1, Point p2, Point p3) {
         this.q = p1;
         this.normal = null;
+        if (p1.equals(p2) || p2.equals(p3) || p3.equals(p1)) {
+            throw new IllegalArgumentException("points are equal");
+        }
         /**
          * Vector v1 = p2.subtract(p1);
          * Vector v2 = p3.subtract(p1);

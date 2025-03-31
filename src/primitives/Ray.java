@@ -25,7 +25,8 @@ public class Ray {
         this.head = point;
         direction = dir.normalize();
     }
-
+public Point getHead() {return head;}
+    public Vector getDirection() {return direction;}
     /**
      * Checks if this ray is equal to another object.
      *
@@ -51,4 +52,11 @@ public class Ray {
                 ", direction=" + direction +
                 '}';
     }
+
+
+    /*public Point getPoint(double t) {
+        if (isZero(t))
+            return head;
+        return head.add(direction.scale(t));
+    }*/
 }
