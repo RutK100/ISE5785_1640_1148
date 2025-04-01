@@ -83,8 +83,6 @@ public class Vector extends Point {
         double a = vector.xyz.d1() * xyz.d1();
         double b = vector.xyz.d2() * xyz.d2();
         double c = vector.xyz.d3() * xyz.d3();
-        if ((a+b+c)==0) {
-            throw new IllegalArgumentException("zero vector");}
         return (a + b + c);
     }
 

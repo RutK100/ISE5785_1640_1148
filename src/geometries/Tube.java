@@ -2,6 +2,7 @@ package geometries;
 
 import primitives.Point;
 import primitives.Ray;
+import primitives.Util;
 import primitives.Vector;
 
 /**
@@ -36,9 +37,15 @@ public class Tube extends RadialGeometry {
      * @param point the point on the tube where the normal is calculated
      * @return the normal vector at the given point
      */
+
+    @Override
     public Vector getNormal(Point point) {
 
-        double  scalaeOnRay=( point.subtract(axis.getHead())).dotProduct(axis.getDirection());
-        return point.subtract(axis.getPoint(scalaeOnRay)).normalize();
+        double t = point.subtract( axis.getPoint(0)).dotProduct(axis.getDirection());
+        return point.subtract(axis.getPoint(t)).normalize();
+
     }
+
+
+
 }

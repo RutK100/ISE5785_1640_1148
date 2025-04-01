@@ -69,7 +69,9 @@ class PolygonTests {
 
    }
 
-   /** Test method for {@link geometries.Polygon#getNormal(primitives.Point)}. */
+   /**
+    * Test method for {@link geometries.Polygon#getNormal(primitives.Point)}.
+    */
    @Test
    void testGetNormal() {
       // ============ Equivalence Partitions Tests ==============

@@ -18,15 +18,18 @@ public class Plane {
      */
     private final Vector normal;
 
+
+
+
     /**
      * Constructor for Plane using a point and a normal vector.
      *
-     * @param point the point on the plane
+     * @param point  the point on the plane
      * @param vector the normal vector to the plane
      */
     Plane(Point point, Vector vector) {
         this.q = point;
-        this.normal= vector.normalize();
+        this.normal = vector.normalize();
     }
 
     /**
@@ -37,25 +40,25 @@ public class Plane {
      * @param p3 the third point on the plane
      */
     Plane(Point p1, Point p2, Point p3) {
+       Vector vector1 = p2.subtract(p1);
+       Vector vector2 = p3.subtract(p1);
+           this.normal=vector1.crossProduct(vector2).normalize();
         this.q = p1;
-        this.normal = null;
-        if (p1.equals(p2) || p2.equals(p3) || p3.equals(p1)) {
-            throw new IllegalArgumentException("points are equal");
-        }
-        /**
-         * Vector v1 = p2.subtract(p1);
-         * Vector v2 = p3.subtract(p1);
-         * this.normal = v1.crossProduct(v2).normalize();
-         */
     }
 
     /**
-     * Method to get the normal vector at a given point on the plane.
-     *
-     * @param point the point on the plane where the normal is calculated
-     * @return the normal vector at the given point
+     * Vector v1 = p2.subtract(p1);
+     * Vector v2 = p3.subtract(p1);
+     * this.normal = v1.crossProduct(v2).normalize();
      */
-    public Vector getNormal(Point point) {
-        return normal;
+
+
+    /**
+     * Method to get the normal vector at a given point on the plane.
+     */
+
+    public Vector getNormal() {
+        return this.normal;
     }
+
 }

@@ -1,33 +1,81 @@
 package geometries;
-
 import org.junit.jupiter.api.Test;
 import primitives.Double3;
 import primitives.Point;
-
+import primitives.Vector;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests for {@link geometries.Plane} class.
+ * @authors- Efrat Treistman, Rut Kalimi
+ */
 class PlaneTest {
 
-    Point point0=new Point(1,0,0);
-    Point point1=new Point(0,1,0);
-    Point point2=new Point(0,0,1);
-    Point point3=new Point(2,0,0);
-    Point point4=new Point(4,0,0);
-
-    Plane plane=new Plane(point0,point1,point2);
-    // ============ Equivalence Partitions Tests ==============
-
-    //  assertEquals("Wrong normal to plane", new Vector(1,1,1).normalize(),plane.getNormal(p1));
-    // =============== Boundary Values Tests ==================
+    Point point1 = new Point(1, 0, 0);
+    Point point2 = new Point(0, 1, 0);
+    Point point3 = new Point(0, 0, 1);
+    /**
+     * Test method for Plane-cotor{@link geometries.Plane#Plane(Point point, Vector vector)}.
+     */
 
     @Test
+    void testPlane() {
+        // ============ Equivalence Partitions Tests ==============
+        Plane plane = new Plane(point1, point2, point3);
+        Vector normal =plane.getNormal();
+        Vector vector1= point2.subtract(point1);
+        Vector vector2= point3.subtract(point1);
+
+
+        assertEquals(0, vector1.dotProduct(normal), "normal need to be perpendicular to v1");
+        assertEquals(0, vector2.dotProduct(normal), "normal need to be perpendicular to v2");
+        assertEquals(1, normal.length(), "check if vector length is 1");
+
+
+
+        // =============== Boundary Values Tests ==================
+
+        //all points are same
+        assertThrows(IllegalArgumentException.class,
+                () -> new Plane(point1, point1, point1),
+                "all points are same");
+
+        //two points same (the first and the secsnd)
+        assertThrows(IllegalArgumentException.class,
+                () -> new Plane(point1, point1, point2),
+                "two points same (the first and the second)");
+
+        //two points same (the first and the last)
+        assertThrows(IllegalArgumentException.class,
+                () -> new Plane(point1, point2, point1),
+                "two points same (the first and the last)");
+
+        //two poinst same (the second and the last)
+        assertThrows(IllegalArgumentException.class,
+                () -> new Plane(point2, point1, point1),
+                "two poinst same (the second and the last)");
+
+        //all points on one line
+        assertThrows(IllegalArgumentException.class,
+                () -> new Plane(new Point(0, 0, 1), new Point(0, 0, 2), new Point(0, 0, 3)),
+                "all points on one line");
+
+    }
+
+
+    /**
+     * Test method for getNormal {@link geometries.Plane#getNormal()}.
+     */
+    @Test
     void testGetNormal() {
-        //all points are the same
-        assertThrows(IllegalArgumentException.class,()-> new Plane(point0,point0,point0));
-        //two points are the same
-        assertThrows(IllegalArgumentException.class,()-> new Plane(point0,point0,point1));
-        assertThrows(IllegalArgumentException.class,()-> new Plane(point0,point1,point0));
-        assertThrows(IllegalArgumentException.class,()-> new Plane(point1,point0,point0));
-        assertThrows(IllegalArgumentException.class,()-> new Plane(point1,point3,point4));
+        // ============ Equivalence Partitions Tests ==============
+
+        // Create a plane using three points
+        Plane plane = new Plane(new Point(0, 0, 1),
+                new Point(1, 0, 0),
+                new Point(0, 1, 0));
+
+        // Check if the calculated normal of the plane matches the expected normal
+        assertEquals(new Vector(1/Math.sqrt(3),1/Math.sqrt(3),1/Math.sqrt(3)), plane.getNormal(), "GetNormal() wrong result");
     }
 }

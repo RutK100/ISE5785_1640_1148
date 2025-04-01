@@ -1,5 +1,7 @@
 package primitives;
 
+import static primitives.Util.isZero;
+
 /**
  * Class representing a ray in 3D space.
  */
@@ -54,9 +56,10 @@ public Point getHead() {return head;}
     }
 
 
-    /*public Point getPoint(double t) {
+    public Point getPoint(double t) {
         if (isZero(t))
             return head;
         return head.add(direction.scale(t));
-    }*/
+    }
+
 }

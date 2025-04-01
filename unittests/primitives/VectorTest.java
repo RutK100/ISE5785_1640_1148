@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Unit tests for {@link primitives.Vector} class.
  * This class tests various vector operations such as length, addition, scaling, dot product, cross product, and normalization.
- *
  * @author Efrat Treistman, Rut Kalimi
  */
 class VectorTest {
@@ -24,9 +23,9 @@ class VectorTest {
      void testSubtract() {
 
         // ============ Equivalence Partitions Tests ==============a
-        assertEquals( new Vector(-1, -2, -3), vector.subtract(vector2));
+        assertEquals( new Vector(-1, -2, -3), vector.subtract(vector2),"subtract failed");
         // =============== Boundary Values Tests ==================
-        assertThrows(IllegalArgumentException.class, () -> vector.subtract(vector));
+        assertThrows(IllegalArgumentException.class, () -> vector.subtract(vector),"zero vector");
 
     }
     /**
@@ -36,7 +35,7 @@ class VectorTest {
     @Test
     void testLengthSquared() {
         // ============ Equivalence Partitions Tests ==============
-        assertEquals(14, vector.lengthSquared(), 0.00001, "ERROR: lengthSquared() wrong value");
+        assertEquals(14, vector.lengthSquared(), 0.00001, "failure lengthSquared calculation");
     }
 
     /**
@@ -46,7 +45,7 @@ class VectorTest {
     @Test
     void testLength() {
         // ============ Equivalence Partitions Tests ==============
-        assertEquals(3, vector3.length(), 0.00001, "ERROR: length() wrong value");
+        assertEquals(3, vector3.length(), 0.00001, "failure length calculation");
     }
 
     /**
@@ -56,10 +55,10 @@ class VectorTest {
     @Test
     void testAdd() {
         // ============ Equivalence Partitions Tests ==============
-        assertEquals(new Vector(3, 6, 9), vector.add(vector2));
+        assertEquals(new Vector(3, 6, 9), vector.add(vector2),"add failed");
 
         // =============== Boundary Values Tests ==================
-        assertThrows(IllegalArgumentException.class, () -> vector.add(vector3));
+        assertThrows(IllegalArgumentException.class, () -> vector.add(vector3),"bring zero vector");
     }
 
     /**
@@ -69,10 +68,10 @@ class VectorTest {
     @Test
     void testScale() {
         // ============ Equivalence Partitions Tests ==============
-        assertEquals(new Vector(2, 4, 6), vector.scale(2));
+        assertEquals(new Vector(2, 4, 6), vector.scale(2),"scale failed");
 
         // =============== Boundary Values Tests ==================
-        assertThrows(IllegalArgumentException.class, () -> vector.scale(0));
+        assertThrows(IllegalArgumentException.class, () -> vector.scale(0),"bring zero vector");
     }
 
     /**
@@ -82,10 +81,10 @@ class VectorTest {
     @Test
     void testDotProduct() {
         // ============ Equivalence Partitions Tests ==============
-        assertEquals(28, vector.dotProduct(vector2));
+        assertEquals(28, vector.dotProduct(vector2), "dotProduct failed");
 
         // =============== Boundary Values Tests ==================
-        assertThrows(IllegalArgumentException.class, () -> vector.dotProduct(vector4));
+        assertThrows(IllegalArgumentException.class, () -> vector.dotProduct(vector4),"dotProduct failed");
     }
 
     /**
@@ -95,13 +94,18 @@ class VectorTest {
     @Test
     void testCrossProduct() {
         // ============ Equivalence Partitions Tests ==============
-        assertEquals(new Vector(-18, 6, 2), vector.crossProduct(vector4));
-        assertThrows(IllegalArgumentException.class, () -> vector.crossProduct(vector3));
-        assertThrows(IllegalArgumentException.class, () -> vector.crossProduct(vector));
-        assertThrows(IllegalArgumentException.class, () -> vector.crossProduct(new Vector(0, 0, 0)));
+
+        assertEquals(new Vector(-18, 6, 2), vector.crossProduct(vector4),"crossProduct failed");
+       // opposite direction
+        assertThrows(IllegalArgumentException.class, () -> vector.crossProduct(vector3),"crossProduct failed");
+        //same vectors
+        assertThrows(IllegalArgumentException.class, () -> vector.crossProduct(vector),"crossProduct failed");
+        //zero vector
+        assertThrows(IllegalArgumentException.class, () -> vector.crossProduct(new Vector(0, 0, 0)),"with zero vector");
 
         // =============== Boundary Values Tests ==================
-        assertThrows(IllegalArgumentException.class, () -> vector.crossProduct(vector2));
+        // vectors are parallel
+        assertThrows(IllegalArgumentException.class, () -> vector.crossProduct(vector2),"crossProduct failed");
     }
 
     /**
@@ -111,6 +115,7 @@ class VectorTest {
     @Test
     void testNormalize() {
         // ============ Equivalence Partitions Tests ==============
-        assertEquals(new Vector(0.0, 0.8, 0.6), vector5.normalize());
+        //check normal
+        assertEquals(new Vector(0.0, 0.8, 0.6), vector5.normalize(),"normalize failed");
     }
 }
