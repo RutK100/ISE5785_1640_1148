@@ -5,6 +5,8 @@ import primitives.Ray;
 import primitives.Util;
 import primitives.Vector;
 
+import java.util.List;
+
 /**
  * Class representing a tube, which is a type of radial geometry.
  */
@@ -41,11 +43,15 @@ public class Tube extends RadialGeometry {
     @Override
     public Vector getNormal(Point point) {
 
-        double t = point.subtract( axis.getPoint(0)).dotProduct(axis.getDirection());
+        Vector pMinusP0 = point.subtract(axis.getPoint(0));
+        double t = pMinusP0.dotProduct(axis.getDirection());
         return point.subtract(axis.getPoint(t)).normalize();
 
     }
 
 
-
+    @Override
+    public List<Point> findIntersections(Ray ray) {
+        return null;
+    }
 }

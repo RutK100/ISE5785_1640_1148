@@ -7,7 +7,7 @@ import primitives.Vector;
 /**
  * Abstract class representing radial geometry.
  */
-public abstract class RadialGeometry extends Geometry {
+public abstract class RadialGeometry implements Geometry {
 
     /**
      * The radius of the radial geometry.

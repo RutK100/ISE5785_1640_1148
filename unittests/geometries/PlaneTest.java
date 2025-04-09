@@ -21,14 +21,15 @@ class PlaneTest {
     @Test
     void testPlane() {
         // ============ Equivalence Partitions Tests ==============
+        //create new plane
         Plane plane = new Plane(point1, point2, point3);
-        Vector normal =plane.getNormal();
+        Vector normal =plane.getNormal(new Point(0,1,0));
         Vector vector1= point2.subtract(point1);
         Vector vector2= point3.subtract(point1);
 
-
-        assertEquals(0, vector1.dotProduct(normal), "normal need to be perpendicular to v1");
-        assertEquals(0, vector2.dotProduct(normal), "normal need to be perpendicular to v2");
+        //is the vector perpendicular to
+        assertEquals(0, vector1.dotProduct(normal), "normal need to be perpendicular to vector1");
+        assertEquals(0, vector2.dotProduct(normal), "normal need to be perpendicular to vector2");
         assertEquals(1, normal.length(), "check if vector length is 1");
 
 
@@ -64,7 +65,7 @@ class PlaneTest {
 
 
     /**
-     * Test method for getNormal {@link geometries.Plane#getNormal()}.
+     * Test method for getNormal {@link geometries.Plane#getNormal(Point point)}.
      */
     @Test
     void testGetNormal() {
@@ -72,10 +73,15 @@ class PlaneTest {
 
         // Create a plane using three points
         Plane plane = new Plane(new Point(0, 0, 1),
-                new Point(1, 0, 0),
-                new Point(0, 1, 0));
+                      new Point(1, 0, 0),
+                      new Point(0, 1, 0));
 
         // Check if the calculated normal of the plane matches the expected normal
-        assertEquals(new Vector(1/Math.sqrt(3),1/Math.sqrt(3),1/Math.sqrt(3)), plane.getNormal(), "GetNormal() wrong result");
+        assertEquals(new Vector(1/Math.sqrt(3),1/Math.sqrt(3),1/Math.sqrt(3)), plane.getNormal(new Point(0,1,0)), "GetNormal() wrong result");
+    }
+
+
+    @Test
+    void testFindIntersections() {
     }
 }

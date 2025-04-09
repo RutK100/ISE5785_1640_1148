@@ -14,8 +14,8 @@ public class Triangle extends Polygon
         super(point1, point2, point3);
     }
 
-    @Override
-    public Vector getNormal(Point point) {
-        return super.getNormal(point);
-    }
+//    @Override
+//    public Vector getNormal(Point point) {
+//        return super.getNormal(point);
+//    }
 }

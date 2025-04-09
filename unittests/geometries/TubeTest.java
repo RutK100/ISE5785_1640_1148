@@ -17,11 +17,12 @@ class TubeTest {
      */
     @Test
     void testGetNormal() {
-
+            //create new tube
             Tube tube = new Tube(1, new Ray( new Vector(0,1,0),new Point(0, 0, 1)));
 
             // ============ Equivalence Partitions Tests ==============
-            assertEquals(new Vector(0, 0, 1), tube.getNormal(new Point(0,0.5,2)),"wrong normal");
+            assertEquals(new Vector(0, 0, 1), tube.getNormal(new Point(0,0.5,2))
+                    ,"wrong normal");
 
             // =============== Boundary Values Tests =================
             assertEquals(new Vector(1, 0, 0), tube.getNormal(new Point(1,0,1)),

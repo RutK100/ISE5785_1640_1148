@@ -49,10 +49,7 @@ public Point getHead() {return head;}
      */
     @Override
     public String toString() {
-        return "Ray{" +
-                "head=" + head +
-                ", direction=" + direction +
-                '}';
+        return null;
     }
 
 
@@ -62,4 +59,6 @@ public Point getHead() {return head;}
         return head.add(direction.scale(t));
     }
 
+    public Object getPoint() {
+    }
 }

@@ -83,6 +83,13 @@ public class Point {
         double sub3 = point.xyz.d3() - this.xyz.d3();
         return ((sub1 * sub1) + (sub2 * sub2) + (sub3 * sub3));
     }
+    /**
+     * The function receives two points, subtracts vectors, and returns the
+     * resulting vector
+     *
+     * @param point
+     * @return
+     */
 
     @Override
     public boolean equals(Object obj) {
