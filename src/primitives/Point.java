@@ -5,6 +5,7 @@ package primitives;
  */
 public class Point {
 
+
     /**
      * Constant representing the zero point (0,0,0).
      */
@@ -27,6 +28,7 @@ public class Point {
         xyz = new Double3(x, y, z);
     }
 
+
     /**
      * Constructor for Point using a Double3 object.
      *
@@ -35,6 +37,7 @@ public class Point {
     public Point(Double3 xyz) {
         this.xyz = xyz;
     }
+
 
     /**
      * Adds a vector to this point and returns a new point.
@@ -102,5 +105,15 @@ public class Point {
         return "Point{" +
                 "xyz=" + xyz +
                 '}';
+    }
+
+    public double getd1() {
+        return xyz.d1();
+    }
+    public double getd2() {
+        return xyz.d2();
+    }
+    public double getd3() {
+        return xyz.d3();
     }
 }

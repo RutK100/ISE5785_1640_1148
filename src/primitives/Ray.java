@@ -60,5 +60,6 @@ public Point getHead() {return head;}
     }
 
     public Object getPoint() {
+        return null;
     }
 }

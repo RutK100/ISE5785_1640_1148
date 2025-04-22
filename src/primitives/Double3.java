@@ -5,6 +5,7 @@ package primitives;
 
 import static primitives.Util.isZero;
 
+
 /**
  * This class will serve all primitive classes based on three numbers
  * @param  d1 first number
@@ -98,4 +99,7 @@ public record Double3(double d1, double d2, double d3) {
     *               triad, false otherwise
     */
    public boolean lowerThan(Double3 other) { return d1 < other.d1 && d2 < other.d2 && d3 < other.d3; }
+
+
+
 }
