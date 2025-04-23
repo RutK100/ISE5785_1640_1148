@@ -23,6 +23,7 @@ public class Plane implements Geometry {
      * The normal vector to the plane.
      */
     private final Vector normal;
+
     /**
      * Constructor for Plane using a point and a normal vector.
      *
@@ -33,6 +34,7 @@ public class Plane implements Geometry {
         this.q = point;
         this.normal = vector.normalize();
     }
+
     /**
      * Constructor for Plane using three points on the plane.
      *
@@ -41,9 +43,9 @@ public class Plane implements Geometry {
      * @param p3 the third point on the plane
      */
     Plane(Point p1, Point p2, Point p3) {
-       Vector vector1 = p2.subtract(p1);
-       Vector vector2 = p3.subtract(p1);
-           this.normal=vector1.crossProduct(vector2).normalize();
+        Vector vector1 = p2.subtract(p1);
+        Vector vector2 = p3.subtract(p1);
+        this.normal = vector1.crossProduct(vector2).normalize();
         this.q = p1;
     }
 
@@ -65,23 +67,23 @@ public class Plane implements Geometry {
 
     @Override
     public List<Point> findIntersections(Ray ray) {
-            Vector QP0;// Q-P0
-            try {
-                // check if the ray start in the plane
-                QP0 = q.subtract(ray.getHead());
-            } catch (IllegalArgumentException ex) {
-                return null;// The ray start in the plane
-            }
-            double numerator = alignZero(normal.dotProduct(QP0));
-            double denominator = alignZero(normal.dotProduct(ray.getDirection()));
-            // if the ray start at the plane or parallel to the plane or composed in the
-            // plane there is no intersection point
-            if (isZero(numerator) || isZero(denominator))
-                return null;
-            double t = alignZero(numerator / denominator);
-            if (t > 0)
-                return List.of(ray.getPoint(t));
-            return null;
+        Vector QP0;// Q-P0
+        try {
+            // check if the ray start in the plane
+            QP0 = q.subtract(ray.getHead());
+        } catch (IllegalArgumentException ex) {
+            return null;// The ray start in the plane
         }
+        double numerator = alignZero(normal.dotProduct(QP0));
+        double denominator = alignZero(normal.dotProduct(ray.getDirection()));
+        // if the ray start at the plane or parallel to the plane or composed in the
+        // plane there is no intersection point
+        if (isZero(numerator) || isZero(denominator))
+            return null;
+        double t = alignZero(numerator / denominator);
+        if (t > 0)
+            return List.of(ray.getPoint(t));
+        return null;
     }
+}
 
