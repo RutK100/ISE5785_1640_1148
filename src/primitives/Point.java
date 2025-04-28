@@ -9,7 +9,7 @@ public class Point {
     /**
      * Constant representing the zero point (0,0,0).
      */
-    public static final Point ZERO = new Point(Double3.ZERO);
+    public static final Point ZERO = new Point(0,0,0);
 
     /**
      * The coordinates of the point.
@@ -90,7 +90,7 @@ public class Point {
      * The function receives two points, subtracts vectors, and returns the
      * resulting vector
      *
-     * @param point
+     * @param
      * @return
      */
 
