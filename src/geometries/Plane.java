@@ -30,7 +30,7 @@ public class Plane implements Geometry {
      * @param point  the point on the plane
      * @param vector the normal vector to the plane
      */
-    Plane(Point point, Vector vector) {
+    public Plane(Point point, Vector vector) {
         this.q = point;
         this.normal = vector.normalize();
     }

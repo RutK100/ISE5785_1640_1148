@@ -5,6 +5,7 @@ import primitives.Ray;
 import primitives.Vector;
 
 import static primitives.Point.ZERO;
+import static primitives.Util.isZero;
 
 /**
  * Camera class represents a simple camera in 3D space
@@ -55,7 +56,18 @@ public class Camera implements Cloneable {
      * @return a ray through the pixel
      */
     public Ray constructRay(int nX, int nY, int j, int i) {
-        return null;
+        Point pIJ = p0;
+        double yI = -(i - (nY - 1) / 2d) * height / nY;
+        double xJ = (j - (nX - 1) / 2d) * width / nX;
+
+        //check if xJ or yI are not zero, so we will not add zero vector
+        if (!isZero(xJ)) pIJ = pIJ.add(vRight.scale(xJ));
+        if (!isZero(yI)) pIJ = pIJ.add(vUp.scale(yI));
+
+        // we need to move the point in the direction of vTo by distance
+        pIJ = pIJ.add(vTo.scale(distance));
+
+        return new Ray(pIJ.subtract(p0).normalize(),p0);
     }
 
     /**
@@ -193,8 +205,9 @@ public class Camera implements Cloneable {
      * @return Builder object
      */
     public static Builder getBuilder() {
-        return null; // Implementation done via Builder inner class
+        return new Builder();
     }
+
 
     /**
      * Builder class for Camera
