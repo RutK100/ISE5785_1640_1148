@@ -14,8 +14,7 @@ import primitives.*;
  */
 class CameraTest {
    /** Camera builder for the tests */
-   private final Camera.Builder cameraBuilder = Camera.getBuilder()
-      .setLocation(Point.ZERO)
+   private final Camera.Builder cameraBuilder = Camera.getBuilder().setLocation(Point.ZERO)
       .setVpDistance(10);
    /** Assert failure message for a bad ray */
    private static final String  BAD_RAY       = "Bad ray";

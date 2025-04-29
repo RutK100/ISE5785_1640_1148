@@ -8,9 +8,8 @@ import static primitives.Point.ZERO;
 
 /**
  * Camera class represents a simple camera in 3D space
- *
  */
-public class Camera {
+public class Camera implements Cloneable {
     private Point p0;
     private Vector vTo;
     private Vector vUp;
@@ -131,14 +130,15 @@ public class Camera {
      *
      * @param nX number of pixels in width
      * @param nY number of pixels in height
-     * @return the Camera object itself
+     * @return null
      */
     public Camera setResolution(int nX, int nY) {
-       return null;
+        return null;
     }
 
     /**
      * Get the forward vector
+     *
      * @return vTo vector
      */
     public Vector getvTo() {
@@ -147,6 +147,7 @@ public class Camera {
 
     /**
      * Get the up vector
+     *
      * @return vUp vector
      */
     public Vector getvUp() {
@@ -155,6 +156,7 @@ public class Camera {
 
     /**
      * Get the right vector
+     *
      * @return vRight vector
      */
     public Vector getvRight() {
@@ -163,19 +165,11 @@ public class Camera {
 
     /**
      * Get the right vector
+     *
      * @return vRight vector
      */
     public Point getP0() {
         return this.p0;
-    }
-
-    /**
-     * Get a new Builder object
-     *
-     * @return Builder object
-     */
-    public static Builder getBuilder() {
-        return null; // Implementation done via Builder inner class
     }
 
     /**
@@ -191,6 +185,15 @@ public class Camera {
         } catch (CloneNotSupportedException e) {
             throw new RuntimeException("Camera clone not supported", e);
         }
+    }
+
+    /**
+     * Get a new Builder object
+     *
+     * @return Builder object
+     */
+    public static Builder getBuilder() {
+        return null; // Implementation done via Builder inner class
     }
 
     /**
@@ -327,12 +330,20 @@ public class Camera {
                 throw new java.util.MissingResourceException("Missing location", "Camera", "p0");
             }
             if (camera.vTo == null || camera.vUp == null || camera.vRight == null) {
-                throw new java.util.MissingResourceException("Missing direction vectors", "Camera", "vTo/vUp/vRight");
+                if (camera.vTo == null || camera.vUp == null) {
+                    throw new java.util.MissingResourceException("Missing direction vectors", "Camera", "vTo/vUp");
+                }
+
+                // if vRight is missing- count it
+                if (camera.vRight == null) {
+                    // count this vector
+                    camera.vRight = camera.vTo.crossProduct(camera.vUp).normalize();
+                }
             }
             if (camera.width == 0 || camera.height == 0 || camera.distance == 0) {
                 throw new java.util.MissingResourceException("Missing view plane size or distance", "Camera", "width/height/distance");
             }
-            return camera.clone();
+            return (Camera) camera.clone();
         }
     }
 }
