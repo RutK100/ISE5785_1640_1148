@@ -139,4 +139,24 @@ public class Vector extends Point {
     {
         return "->" + super.toString();
     }
+
+    /**
+     * Rotates this vector around a given axis by a given angle using Rodrigues' formula.
+     * @param axis the axis to rotate around (must be normalized)
+     * @param angleRadians the angle in radians
+     * @return a new rotated vector
+     */
+    public Vector rotate(Vector axis, double angleRadians) {
+        Vector v = this;
+        double cos = Math.cos(angleRadians);
+        double sin = Math.sin(angleRadians);
+
+        Vector term1 = v.scale(cos);
+        Vector term2 = axis.crossProduct(v).scale(sin);
+        Vector term3 = axis.scale(axis.dotProduct(v) * (1 - cos));
+
+        return term1.add(term2).add(term3);
+    }
+
+
 }

@@ -56,18 +56,40 @@ public class Camera implements Cloneable {
      * @return a ray through the pixel
      */
     public Ray constructRay(int nX, int nY, int j, int i) {
-        Point pIJ = p0;
-        double yI = -(i - (nY - 1) / 2d) * height / nY;
-        double xJ = (j - (nX - 1) / 2d) * width / nX;
+        //view plane center:
+        Point Pc = p0.add(vTo.scale(distance));
 
-        //check if xJ or yI are not zero, so we will not add zero vector
-        if (!isZero(xJ)) pIJ = pIJ.add(vRight.scale(xJ));
-        if (!isZero(yI)) pIJ = pIJ.add(vUp.scale(yI));
+        // calculate "size" of each pixel -
+        // height per pixel = total "physical" height / number of rows
+        // width per pixel = total "physical" width / number of columns
+        double Ry = (double) height / nY;
+        double Rx = (double) width / nY;
 
-        // we need to move the point in the direction of vTo by distance
-        pIJ = pIJ.add(vTo.scale(distance));
+        // set result point to middle of view plane
+        Point Pij = Pc;
 
-        return new Ray(pIJ.subtract(p0).normalize(),p0);
+        // calculate necessary "size" needed to move from
+        // center of view plane to reach the middle point of pixel (i,j)
+        double yI = -(i - (nY - 1) / 2d) * Ry;
+        double xJ = (j - (nX - 1) / 2d) * Rx;
+
+
+        // if result of xJ is > 0
+        // move result point left/right on  X axis
+        // to reach middle point of pixel (i,j) (on X axis direction)
+        if (!isZero(xJ)) {
+            Pij = Pij.add(vRight.scale(xJ));
+        }
+
+        // if result of yI is > 0
+        // move result point up/down on Y axis
+        // to reach middle point of pixel (i,j)
+        if (!isZero(yI)) {
+            Pij = Pij.add(vUp.scale(yI));
+        }
+
+        //return ray from camera to middle point of pixel(i,j) in view plane
+        return new Ray(Pij.subtract(p0), p0);
     }
 
     /**
@@ -210,7 +232,7 @@ public class Camera implements Cloneable {
 
 
     /**
-     * Builder class for Camera
+     * Builder class for Camera------------------------------------------------------------------
      */
     public static class Builder {
         private final Camera camera;
@@ -230,6 +252,8 @@ public class Camera implements Cloneable {
         public Builder() {
             this.camera = new Camera().clone();
         }
+
+
 
         /**
          * Set camera location
@@ -358,6 +382,43 @@ public class Camera implements Cloneable {
             }
             return (Camera) camera.clone();
         }
+        /**
+         * Translate the camera's position by the given delta vector.
+         * @param delta the vector representing how much to move the camera in each direction
+         * @return this builder for chaining
+         */
+        public Builder translate(Vector delta) {
+            if (delta == null) {
+                throw new IllegalArgumentException("Translation vector cannot be null");
+            }
+            Point currentPosition = camera.p0;
+            if (currentPosition != null) {
+                camera.p0 = currentPosition.add(delta);
+            }
+            return this;
+        }
+
+        /**
+         * Rotates the camera around the given axis by the specified angle (in degrees).
+         * @param angleDegrees the angle in degrees to rotate
+         * @param axis the axis to rotate around (must be normalized)
+         * @return this builder for chaining
+         */
+        public Builder rotate(double angleDegrees, Vector axis) {
+            if (axis == null || axis.length() == 0) {
+                throw new IllegalArgumentException("Rotation axis must be non-null and non-zero");
+            }
+
+            double angleRad = Math.toRadians(angleDegrees);
+            // Rotate all direction vectors (vTo, vUp) using Rodrigues' rotation formula
+            camera.vTo = camera.vTo.rotate(axis, angleRad);
+            camera.vUp = camera.vUp.rotate(axis, angleRad);
+            camera.vRight = camera.vTo.crossProduct(camera.vUp).normalize();
+            return this;
+        }
+
+
+
     }
 }
 

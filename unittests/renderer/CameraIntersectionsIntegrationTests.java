@@ -8,6 +8,7 @@ import renderer.Camera;
 
 import java.util.List;
 
+//import static jdk.internal.classfile.Classfile.build;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
     /**
@@ -40,9 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
         /**
          * Integration test of Camera rays with a Sphere. (TC0-)----------------------------------------------------
-         */
 
-        /**
          * TC01: Sphere in front of center, small radius – 2 points expected.
          */
         @Test
@@ -111,22 +110,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
          */
         @Test
         public void testSpherePartialHits() {
-            Camera camera = Camera.getBuilder()
-                    .setLocation(new Point(0, 0, 0))
-                    .setDirection(new Vector(0, 0, -1))
-                    .setVpSize(3, 3)
-                    .setVpDistance(1)
-                    .build();
+            Camera camera2 = new Camera(new Point(0,0,0.5), new Vector(0, 0, -1), new Vector(0, -1, 0))
+                    .setVpDistance(1d).setVpSize(3,3);
+            Sphere sp = new Sphere(2,new Point(0,0,-2));
+            assertEquals(10,countIntersections(camera2,sp), "Wrong number of intersections for TC05");
 
-            Sphere sphere = new Sphere(1, new Point(0.5, 0, -2));
-            assertEquals(10, countIntersections(camera, sphere), "Wrong number of intersections for TC05");
         }
 
 
         /**
          * Integration test of Camera rays with a Plane. (TC1-)----------------------------------------------------
-         */
-        /**
+
          * TC11: Plane orthogonal to view direction – all rays intersect.
          */
         @Test
@@ -163,29 +157,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
          */
         @Test
         public void testPlaneSharpTilt() {
-            Camera camera = Camera.getBuilder()
-                    .setLocation(new Point(0, 0, 0))
-                    .setDirection(new Vector(0, 0, -1))
-                    .setVpSize(3, 3) // View Plane בגודל 3x3 יחידות
-                    .setVpDistance(1) // מרחק מהמצלמה
-                    .build();
+            Plane pl = new Plane(new Point(0,2,-3), new Vector(0,-1,-1));
 
-            // שינוי נקודת הבסיס של המישור והנורמל כך שיפגעו בדיוק 6 קרניים
-            Plane plane = new Plane(
-                    new Point(0, -0.5, -5),    // הנקודה הוזזה טיפה כלפי מטה
-                    new Vector(0, -1, 2)       // אותו נורמל, נוטה למעלה בזווית
-            );
+            Camera camera3= new Camera(new Point(0,0,0.0), new Vector(0, 0, -1), new Vector(0, -1, 0))
+                    .setVpDistance(1d).setVpSize(3,3);
+            assertEquals(6,countIntersections(camera3,pl),  "Wrong number of intersections for sharply tilted plane");
 
-            assertEquals(6, countIntersections(camera, plane),
-                    "Wrong number of intersections for sharply tilted plane");
         }
 
 
 
         /**
          * Integration test of Camera rays with a Triangle. (TC2-)----------------------------------------------------
-         */
-        /**
+
          * TC21: Small triangle in center – only the center ray hits.
          */
         @Test
@@ -211,22 +195,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
          */
         @Test
         public void testTriangleTwoIntersections() {
-            Camera camera = Camera.getBuilder()
-                    .setLocation(new Point(0, 0, 0))
-                    .setDirection(new Vector(0, 0, -1))
-                    .setVpSize(3, 3)
-                    .setVpDistance(1)
-                    .build();
-
-            Triangle triangle = new Triangle(
-                    new Point(0, 1.5, -2),
-                    new Point(-1.2, -1.5, -2),
-                    new Point(1.2, -1.5, -2)
-            );
-
-            assertEquals(2, countIntersections(camera, triangle), "Wrong number of intersections for triangle intersected by 2 rays");
+            Camera camera3= new Camera(new Point(0,0,0.0), new Vector(0, 0, -1), new Vector(0, -1, 0))
+                    .setVpDistance(1d).setVpSize(3,3);
+            Triangle triangle = new Triangle(new Point(0,20,-2),new Point(1,-1,-2),new Point(-1,-1,-2));
+            assertEquals(2,countIntersections(camera3, triangle), "Wrong number of intersections for triangle intersected by 2 rays");
         }
-
-
 
     }

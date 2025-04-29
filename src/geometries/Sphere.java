@@ -4,6 +4,7 @@ import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static primitives.Util.alignZero;
@@ -35,55 +36,56 @@ public class Sphere extends RadialGeometry {
      *
      * @return the normal vector at the given point .
      */
-
-
     @Override
     public Vector getNormal(Point point) {
 
         return (point.subtract(center)).normalize();
     }
 
+    /**
+     * Finds the intersection points of a ray with a sphere.
+     * <p>
+     * This method calculates the points where a given ray intersects with the sphere centered at the "center"
+     * with a specified radius. If no intersection is found, the method returns null.
+     * If the ray starts at the center of the sphere, it will return a point on the sphere's surface.
+     *
+     * @param ray the ray to check for intersections
+     * @return a list of intersection points, or null if no intersections are found
+     */
     @Override
-    public List<Point> findIntersections(Ray ray)
-    {
+    public List<Point> findIntersections(Ray ray) {
         Vector u;
         try {
-            u = center.subtract(ray.getHead());// o-p0
+            u = center.subtract(ray.getHead()); // o - p0
         } catch (IllegalArgumentException e) {
-            // the ray start in the center of the sphere
-            return List.of(ray.getPoint(radius));
+            // If the ray starts at the center of the sphere
+            return List.of(ray.getPoint(radius)); // A point on the sphere
         }
-        double tm = alignZero(ray.getDirection().dotProduct(u));
-        double d = alignZero(u.lengthSquared() - tm * tm);
-        if (d >= 0)
-            d = alignZero(Math.sqrt(d));
-        else
-            return null;
-        // if d>r the ray is outside from the sphere there is no intersection
-        if (d > radius || isZero(d - radius))
-            return null;
-        double th = alignZero(radius * radius - d * d);
-        // if th is 0 that mean that d=radius so this is a tangent point.
-        // if th smaller than zero this is error and cant make sqrt() function.
-        if (th <= 0)
-            return null;
-        // now we Know that we can use sqrt function()
-        th = alignZero(Math.sqrt(th));
 
-        double t1 = alignZero(tm + th);
-        double t2 = alignZero(tm - th);
+        double tm = alignZero(ray.getDirection().dotProduct(u)); // tm is the projection of vector u onto the ray's direction
+        double dSquared = alignZero(u.lengthSquared() - tm * tm); // The squared distance from the ray to the center of the sphere
+        if (dSquared > radius * radius) {
+            return null; // If the distance is greater than the radius of the sphere, no intersection
+        }
 
-        // there is no intersections.
-        if (t1 <= 0 && t2 <= 0)
-            return null;
+        double d = Math.sqrt(dSquared); // The distance from the ray to the center of the sphere
+        double th = Math.sqrt(radius * radius - d * d); // The length of the intersection segment
 
-        if (t1 > 0 && t2 > 0)// there is 2 intersections point
-            return List.of(ray.getPoint(t1), ray.getPoint(t2));
+        double t1 = tm + th; // The first intersection
+        double t2 = tm - th; // The second intersection
 
-        if (t2 > 0)// there is only one point, need to take the positive t2
-            return List.of(ray.getPoint(t2));
-            // there is only one point, need to take the positive t1
-        else
-            return List.of(ray.getPoint(t1));
+        List<Point> intersections = new ArrayList<>();
+
+        if (t1 > 0) {
+            intersections.add(ray.getPoint(t1)); // If the first intersection is positive, add it
+        }
+        if (t2 > 0 && t1 != t2) { // If the second intersection is positive, add it (and it's different from the first one)
+            intersections.add(ray.getPoint(t2));
+        }
+
+        return intersections.isEmpty() ? null : intersections; // If no intersections, return null
     }
+
+
+
 }
