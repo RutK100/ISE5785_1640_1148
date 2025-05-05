@@ -28,7 +28,7 @@ public class ImageWriterTest {
 
         // Background: pink, Grid: yellow
         Color backgroundColor = new Color(255, 192, 203);  // pink
-        Color gridColor = new Color(255, 255, 0);          // yellow
+        Color gridColor = new Color(0, 0, 0);          // yellow
 
         // Fill all pixels with background color
         for (int y = 0; y < height; y++) {
