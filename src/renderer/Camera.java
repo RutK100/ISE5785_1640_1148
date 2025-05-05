@@ -3,9 +3,12 @@ package renderer;
 import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;
-
+import primitives.Color; // עבור color
 import static primitives.Point.ZERO;
 import static primitives.Util.isZero;
+import renderer.ImageWriter; // הוספנו את ImageWriter
+import renderer.RayTracerBase; // הוספנו את RayTracerBase
+import scene.Scene;
 
 /**
  * Camera class represents a simple camera in 3D space
@@ -18,9 +21,10 @@ public class Camera implements Cloneable {
     private double width = 0;
     private double height = 0;
     private double distance = 0;
-
-//    private int nX = 0;
-//    private int nY = 0;
+    private ImageWriter imageWriter; // שדה עבור ImageWriter
+    private RayTracerBase rayTracer; // שדה עבור RayTracerBase
+    private int nX; // רזולוציית התמונה
+    private int nY; // רזולוציית התמונה
 
     /**
      * Private default constructor
@@ -30,6 +34,8 @@ public class Camera implements Cloneable {
         vTo = null;
         vUp = null;
         vRight = null;
+        nX = 0;
+        nY = 0;
     }
 
     /**
@@ -60,35 +66,22 @@ public class Camera implements Cloneable {
         Point Pc = p0.add(vTo.scale(distance));
 
         // calculate "size" of each pixel -
-        // height per pixel = total "physical" height / number of rows
-        // width per pixel = total "physical" width / number of columns
         double Ry = (double) height / nY;
         double Rx = (double) width / nY;
 
-        // set result point to middle of view plane
         Point Pij = Pc;
 
-        // calculate necessary "size" needed to move from
-        // center of view plane to reach the middle point of pixel (i,j)
         double yI = -(i - (nY - 1) / 2d) * Ry;
         double xJ = (j - (nX - 1) / 2d) * Rx;
 
-
-        // if result of xJ is > 0
-        // move result point left/right on  X axis
-        // to reach middle point of pixel (i,j) (on X axis direction)
         if (!isZero(xJ)) {
             Pij = Pij.add(vRight.scale(xJ));
         }
 
-        // if result of yI is > 0
-        // move result point up/down on Y axis
-        // to reach middle point of pixel (i,j)
         if (!isZero(yI)) {
             Pij = Pij.add(vUp.scale(yI));
         }
 
-        //return ray from camera to middle point of pixel(i,j) in view plane
         return new Ray(Pij.subtract(p0), p0);
     }
 
@@ -146,7 +139,6 @@ public class Camera implements Cloneable {
         return this;
     }
 
-
     /**
      * Set the distance to the view plane
      *
@@ -158,7 +150,6 @@ public class Camera implements Cloneable {
         return this;
     }
 
-
     /**
      * Set the resolution of the view plane
      *
@@ -167,50 +158,128 @@ public class Camera implements Cloneable {
      * @return null
      */
     public Camera setResolution(int nX, int nY) {
-        return null;
+        if (nX <= 0 || nY <= 0) {
+            throw new IllegalArgumentException("Resolution must be positive");
+        }
+        this.nX = nX;
+        this.nY = nY;
+        this.imageWriter = new ImageWriter(nX, nY); // יצירת אובייקט ImageWriter עם רזולוציה
+        if (rayTracer == null) {
+            this.rayTracer = new SimpleRayTracer(null); // יצירת סצנה ריקה
+        }
+        return this;
     }
 
     /**
-     * Get the forward vector
+     * Set rayTracer for the camera
      *
-     * @return vTo vector
+     * @param scene scene to trace
+     * @param rayTracerType type of ray tracer
+     * @return the Camera object itself
      */
+    public Camera setRayTracer(Scene scene, RayTracerType rayTracerType) {
+        if (rayTracerType == RayTracerType.SIMPLE) {
+            this.rayTracer = new SimpleRayTracer(scene);
+        } else {
+            this.rayTracer = null;
+        }
+        return this;
+    }
+
+    /**
+     * Casts a ray through a specific pixel and calculates the color.
+     * This method is called for each pixel in the view plane.
+     *
+     * @param j pixel column index
+     * @param i pixel row index
+     */
+    private void castRay(int j, int i) {
+        // Construct a ray through the pixel
+        Ray ray = constructRay(nX, nY, j, i);
+
+        // Calculate the color by tracing the ray
+        Color color = rayTracer.traceRay(ray);
+
+        // Write the color to the image
+        imageWriter.writePixel(j, i, color);
+    }
+
+    /**
+     * Renders the image by tracing rays for each pixel.
+     * This method loops over all the pixels in the view plane
+     * and calls castRay to calculate and color each pixel.
+     *
+     * @return the Camera object for method chaining.
+     */
+    public Camera renderImage() {
+        // Loop through each pixel in the image
+        for (int i = 0; i < nY; i++) {
+            for (int j = 0; j < nX; j++) {
+                // Call castRay to calculate the color and update the pixel
+                castRay(j, i);
+            }
+        }
+
+        // Return the Camera object for chaining
+        return this;
+    }
+
+    /**
+     * Draws a grid on the image.
+     * The grid will only color the lines, leaving the other pixels unchanged.
+     * The grid lines are drawn at regular intervals.
+     *
+     * @param color the color of the grid lines
+     * @param interval the interval between grid lines
+     * @return the Camera object itself
+     */
+    public Camera printGrid(Color color, int interval) {
+        for (int i = 0; i < nY; i++) {
+            for (int j = 0; j < nX; j++) {
+                // Draw vertical lines at regular intervals
+                if (j % interval == 0) {
+                    imageWriter.writePixel(j, i, color);
+                }
+                // Draw horizontal lines at regular intervals
+                else if (i % interval == 0) {
+                    imageWriter.writePixel(j, i, color);
+                }
+            }
+        }
+
+        // Return the Camera object for chaining
+        return this;
+    }
+
+
+    /**
+     * Write the image to file
+     *
+     * @param fileName the name of the file (without extension)
+     * @return the Camera object itself
+     */
+    public Camera writeToImage(String fileName) {
+        imageWriter.writeToImage(fileName); // פנייה למתודה המתאימה של imageWriter
+        return this;
+    }
+
+    // Getter methods
     public Vector getvTo() {
         return vTo;
     }
 
-    /**
-     * Get the up vector
-     *
-     * @return vUp vector
-     */
     public Vector getvUp() {
         return vUp;
     }
 
-    /**
-     * Get the right vector
-     *
-     * @return vRight vector
-     */
     public Vector getvRight() {
         return vRight;
     }
 
-    /**
-     * Get the right vector
-     *
-     * @return vRight vector
-     */
     public Point getP0() {
         return this.p0;
     }
 
-    /**
-     * Clone the camera
-     *
-     * @return cloned Camera object
-     */
     @Override
     protected Camera clone() {
         try {
@@ -221,46 +290,22 @@ public class Camera implements Cloneable {
         }
     }
 
-    /**
-     * Get a new Builder object
-     *
-     * @return Builder object
-     */
     public static Builder getBuilder() {
         return new Builder();
     }
 
-
-    /**
-     * Builder class for Camera------------------------------------------------------------------
-     */
+    // Builder class for Camera------------------------------------------------------------------
     public static class Builder {
         private final Camera camera;
 
-        /**
-         * Builder constructor with existing camera
-         *
-         * @param camera Camera object
-         */
         public Builder(Camera camera) {
             this.camera = camera.clone();
         }
 
-        /**
-         * Default Builder constructor
-         */
         public Builder() {
             this.camera = new Camera().clone();
         }
 
-
-
-        /**
-         * Set camera location
-         *
-         * @param p0 location point
-         * @return Builder object
-         */
         public Builder setLocation(Point p0) {
             if (p0 == null) {
                 throw new IllegalArgumentException("Location point cannot be null");
@@ -269,13 +314,6 @@ public class Camera implements Cloneable {
             return this;
         }
 
-        /**
-         * Set camera direction with two vectors
-         *
-         * @param vTo forward vector
-         * @param vUp up vector
-         * @return Builder object
-         */
         public Builder setDirection(Vector vTo, Vector vUp) {
             if (vTo == null || vUp == null) {
                 throw new IllegalArgumentException("Vectors cannot be null");
@@ -284,13 +322,6 @@ public class Camera implements Cloneable {
             return this;
         }
 
-        /**
-         * Set camera direction with point and up vector
-         *
-         * @param pAim point to aim at
-         * @param vUp  up vector
-         * @return Builder object
-         */
         public Builder setDirection(Point pAim, Vector vUp) {
             if (pAim == null || vUp == null) {
                 throw new IllegalArgumentException("Point or vector cannot be null");
@@ -299,12 +330,6 @@ public class Camera implements Cloneable {
             return this;
         }
 
-        /**
-         * Set camera direction with point
-         *
-         * @param pAim point to aim at
-         * @return Builder object
-         */
         public Builder setDirection(Point pAim) {
             if (pAim == null) {
                 throw new IllegalArgumentException("Point cannot be null");
@@ -313,13 +338,6 @@ public class Camera implements Cloneable {
             return this;
         }
 
-        /**
-         * Set the view plane size
-         *
-         * @param width  width of view plane
-         * @param height height of view plane
-         * @return Builder object
-         */
         public Builder setVpSize(double width, double height) {
             if (width <= 0 || height <= 0) {
                 throw new IllegalArgumentException("Width and height must be positive");
@@ -328,12 +346,6 @@ public class Camera implements Cloneable {
             return this;
         }
 
-        /**
-         * Set distance to the view plane
-         *
-         * @param distance distance from camera to view plane
-         * @return Builder object
-         */
         public Builder setVpDistance(double distance) {
             if (distance <= 0) {
                 throw new IllegalArgumentException("Distance must be positive");
@@ -342,13 +354,6 @@ public class Camera implements Cloneable {
             return this;
         }
 
-        /**
-         * Set view plane resolution
-         *
-         * @param nX number of pixels in width
-         * @param nY number of pixels in height
-         * @return Builder object
-         */
         public Builder setResolution(int nX, int nY) {
             if (nX <= 0 || nY <= 0) {
                 throw new IllegalArgumentException("Resolution must be positive");
@@ -357,11 +362,11 @@ public class Camera implements Cloneable {
             return this;
         }
 
-        /**
-         * Finalize building the camera
-         *
-         * @return built Camera object
-         */
+        public Builder setRayTracer(Scene scene, RayTracerType rayTracerType) {
+            camera.setRayTracer(scene, rayTracerType);
+            return this;
+        }
+
         public Camera build() {
             if (camera.p0 == null) {
                 throw new java.util.MissingResourceException("Missing location", "Camera", "p0");
@@ -371,9 +376,7 @@ public class Camera implements Cloneable {
                     throw new java.util.MissingResourceException("Missing direction vectors", "Camera", "vTo/vUp");
                 }
 
-                // if vRight is missing- count it
                 if (camera.vRight == null) {
-                    // count this vector
                     camera.vRight = camera.vTo.crossProduct(camera.vUp).normalize();
                 }
             }
@@ -382,43 +385,5 @@ public class Camera implements Cloneable {
             }
             return (Camera) camera.clone();
         }
-        /**
-         * Translate the camera's position by the given delta vector.
-         * @param delta the vector representing how much to move the camera in each direction
-         * @return this builder for chaining
-         */
-        public Builder translate(Vector delta) {
-            if (delta == null) {
-                throw new IllegalArgumentException("Translation vector cannot be null");
-            }
-            Point currentPosition = camera.p0;
-            if (currentPosition != null) {
-                camera.p0 = currentPosition.add(delta);
-            }
-            return this;
-        }
-
-        /**
-         * Rotates the camera around the given axis by the specified angle (in degrees).
-         * @param angleDegrees the angle in degrees to rotate
-         * @param axis the axis to rotate around (must be normalized)
-         * @return this builder for chaining
-         */
-        public Builder rotate(double angleDegrees, Vector axis) {
-            if (axis == null || axis.length() == 0) {
-                throw new IllegalArgumentException("Rotation axis must be non-null and non-zero");
-            }
-
-            double angleRad = Math.toRadians(angleDegrees);
-            // Rotate all direction vectors (vTo, vUp) using Rodrigues' rotation formula
-            camera.vTo = camera.vTo.rotate(axis, angleRad);
-            camera.vUp = camera.vUp.rotate(axis, angleRad);
-            camera.vRight = camera.vTo.crossProduct(camera.vUp).normalize();
-            return this;
-        }
-
-
-
     }
 }
-

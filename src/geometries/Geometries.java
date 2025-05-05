@@ -3,21 +3,55 @@ package geometries;
 import primitives.Point;
 import primitives.Ray;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
-import static primitives.Util.isZero;
+/**
+ * A collection of intersectable geometries.
+ */
+public class Geometries implements Intersectable {
+    private List<Intersectable> _geometries = new LinkedList<>();
 
-public class Geometries implements Intersectable{
-    private List<Intersectable>_geometries=new LinkedList<>();
+    /**
+     * Default constructor that creates an empty geometries list.
+     */
+    public Geometries() {}
 
-   public Geometries(){}
-   public Geometries (Intersectable...geometries){};
- public void add(Intersectable...geometries){};
-
-    @Override
-    public List<Point> findIntersections(Ray ray) {
-      return null;
+    /**
+     * Constructor that adds multiple geometries to the list.
+     *
+     * @param geometries geometries to add
+     */
+    public Geometries(Intersectable... geometries) {
+        add(geometries);
     }
-}
+
+    /**
+     * Adds one or more geometries to the collection.
+     *
+     * @param geometries geometries to add
+     */
+    public void add(Intersectable... geometries) {
+        for (Intersectable geo : geometries) {
+            _geometries.add(geo);
+        }
+    }
+
+        @Override
+        public List<Point> findIntersections(Ray ray) {
+            List<Point> intersections = new LinkedList<>();
+
+            // Iterate over all geometries in the collection and add their intersections to the list
+            for (Intersectable geometry : _geometries) {
+                List<Point> geoIntersections = geometry.findIntersections(ray);
+
+                if (geoIntersections != null) {
+                    intersections.addAll(geoIntersections);
+                }
+            }
+
+            // Return the list of all intersection points found
+            return intersections.isEmpty() ? null : intersections;
+        }
+
+    }

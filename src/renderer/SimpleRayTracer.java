@@ -5,9 +5,11 @@ import primitives.Point;
 import primitives.Ray;
 import scene.Scene;
 
+import java.util.List;
+
 /**
- * Simple ray tracer that returns only the emission color
- * of the first intersected geometry.
+ * A simple ray tracer that returns the ambient light color if the ray hits a geometry,
+ * or the background color otherwise.
  */
 public class SimpleRayTracer extends RayTracerBase {
 
@@ -20,37 +22,54 @@ public class SimpleRayTracer extends RayTracerBase {
         super(scene);
     }
 
-
-    /**
-     * Traces a ray and returns the emission color of the closest geometry it hits.
-     * If the ray does not hit anything, returns black.
-     *
-     * @param ray the ray to trace through the scene
-     * @return the emission color of the closest intersected geometry, or black if none
-     */
     @Override
     public Color traceRay(Ray ray) {
-        // Find the closest point where the ray intersects a geometry in the scene
-        Point closestPoint = findClosestIntersection(ray);
+        // Find intersection points of the ray with the geometries in the scene
+        List<Point> intersections = scene.geometries.findIntersections(ray);
 
-        // If no intersection is found, return black
-        if (closestPoint == null) {
-            return Color.BLACK;
+        // If there are no intersections, return the background color
+        if (intersections == null || intersections.isEmpty()) {
+            return scene.background;
         }
 
-        // Return the emission color of the geometry at the intersection point
-        return closestPoint.geometry.getEmission();
+        // Find the closest intersection point to the ray's origin
+        Point closestPoint = findClosestPoint(intersections, ray);
+
+        // Return the color at the closest point (currently only ambient light)
+        return calcColor(closestPoint);
     }
 
-
+    /**
+     * Calculates the color at a given point in the scene.
+     * Currently returns only the ambient light component.
+     *
+     * @param point the point to calculate the color for
+     * @return the color at the given point
+     */
+    private Color calcColor(Point point) {
+        return scene.ambientLight.getIntensity();
+    }
 
     /**
-     * Finds the closest intersection point of the ray with the scene geometries.
+     * Finds the closest point to the ray's origin from a list of intersection points.
      *
-     * @param ray the ray to check
-     * @return the closest intersection point or null if none found
+     * @param points list of intersection points
+     * @param ray the ray whose origin is used for distance calculation
+     * @return the closest point to the ray's origin
      */
-    private Point findClosestIntersection(Ray ray) {
-        return scene.geometries.findClosestIntersection(ray);
+    private Point findClosestPoint(List<Point> points, Ray ray) {
+        Point origin = ray.getHead();
+        Point closest = null;
+        double minDistance = Double.POSITIVE_INFINITY;
+
+        for (Point p : points) {
+            double distance = p.distance(origin);
+            if (distance < minDistance) {
+                minDistance = distance;
+                closest = p;
+            }
+        }
+
+        return closest;
     }
 }
