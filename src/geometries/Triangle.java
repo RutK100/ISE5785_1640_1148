@@ -13,6 +13,7 @@ import static primitives.Util.isZero;
  */
 public class Triangle extends Polygon
 {
+
     //constructor of tringle
     public Triangle(Point point1, Point point2, Point point3)
     {
@@ -20,7 +21,7 @@ public class Triangle extends Polygon
     }
 
     @Override
-    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
+    protected List<Intersection> calculateIntersectionsHelper(Ray ray) {
         List<Intersection> intersections = plane.calculateIntersectionsHelper(ray);
 
         if (intersections == null)
@@ -40,7 +41,7 @@ public class Triangle extends Polygon
         double t3 = v.dotProduct(v3.crossProduct(v1).normalize());
         // if all positive or negative so the point is on the triangle.
         if ((t1 > 0 && t2 > 0 && t3 > 0) || (t1 < 0 && t2 < 0 && t3 < 0))
-            return intersections;
+            return List.of( new Intersection(intersections.getFirst().point,this));
         return null;// no intersection.
         // return super.findIntersections(ray);
     }

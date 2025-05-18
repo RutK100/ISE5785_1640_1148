@@ -8,15 +8,13 @@ import java.util.Objects;
 
 public abstract class Intersectable {
 
-    public List<Point> findIntersections(Ray ray)
+    public final List<Point> findIntersections(Ray ray)
     {
         var list = calculateIntersections(ray);
         return list == null ? null : list.stream().map(intersection -> intersection.point).toList();
     }
-    protected List<Intersection>calculateIntersectionsHelper(Ray ray)
-    {
-         return null;
-    }
+    protected abstract List<Intersection>calculateIntersectionsHelper(Ray ray);
+
     public final List<Intersection> calculateIntersections(Ray ray)
     {
         return calculateIntersectionsHelper(ray);

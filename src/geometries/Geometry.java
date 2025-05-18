@@ -13,12 +13,11 @@ public abstract class Geometry extends Intersectable
      * the color of the geometry called emission
      */
      protected Color emission =Color.BLACK;
-    /**
-     * return the color of this geometry (his emission)
-     * @return the color
-     */
+
+
     public Color getEmission() {
-        return emission;
+
+        return this.emission;
     }
 
     /**
@@ -27,7 +26,7 @@ public abstract class Geometry extends Intersectable
      * @return this geometry with new color
      */
     public Geometry setEmission(Color emission) {
-        this.emission = emission;
+        this.emission =emission;
         return this;
     }
 
