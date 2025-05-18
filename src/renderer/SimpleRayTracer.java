@@ -48,7 +48,8 @@ public class SimpleRayTracer extends RayTracerBase {
      * @return the color at the given point
      */
     private Color calcColor(Intersection intersection) {
-        return scene.ambientLight.getIntensity().add(intersection.geometry.getEmission());
+        return scene.ambientLight.getIntensity().scale(intersection.geometry.getMaterial().ka)
+                .add(intersection.geometry.getEmission());
     }
 
     /**

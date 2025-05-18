@@ -85,6 +85,33 @@ public class RenderTests {
          .writeToImage("color render test");
    }
 
+
+    @Test
+    public void renderMultiColorTest2() {
+        Scene scene = new Scene("Multi color").setAmbientLight(new AmbientLight(new Color(WHITE)));
+        scene.geometries //
+                .add(// center
+                        new Sphere(50,new Point(0, 0, -100)).setMaterial(new Material().setKa(new Double3(0.4))),
+                        // up left
+                        new Triangle(new Point(-100, 0, -100), new Point(0, 100, -100), new Point(-100, 100, -100)) //
+                                .setMaterial(new Material().setKa(new Double3(0,0.8,0))),
+                        // down left
+                        new Triangle(new Point(-100, 0, -100), new Point(0, -100, -100), new Point(-100, -100, -100)) //
+                                .setMaterial(new Material().setKa(new Double3(0.8,0,0))),
+                        // down right
+                        new Triangle(new Point(100, 0, -100), new Point(0, -100, -100), new Point(100, -100, -100)) //
+                                .setMaterial(new Material().setKa(new Double3(0,0,0.8)))) ;
+
+        camera //
+                .setRayTracer(scene, RayTracerType.SIMPLE) //
+                .setResolution(1000, 1000) //
+                .build() //
+                .renderImage() //
+                .printGrid(new Color(WHITE),100) //
+                .writeToImage("color render test_2");
+    }
+
+
     /**
      * Test for XML based scene - for bonus
      */

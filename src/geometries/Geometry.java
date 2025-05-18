@@ -1,6 +1,7 @@
 package geometries;
 
 import primitives.Color;
+import primitives.Material;
 import primitives.Point;
 import primitives.Vector;
 
@@ -9,11 +10,22 @@ import primitives.Vector;
  */
 public abstract class Geometry extends Intersectable
 {
+
     /**
      * the color of the geometry called emission
      */
      protected Color emission =Color.BLACK;
+     private Material material= new Material();
 
+     public Material getMaterial()
+     {
+         return material;
+     }
+
+    public Geometry setMaterial(Material material) {
+        this.material = material;
+        return this;
+    }
 
     public Color getEmission() {
 
