@@ -5,6 +5,7 @@ import static primitives.Util.*;
 import primitives.*;
 
 /**
+ *
  * Polygon class represents two-dimensional polygon in 3D Cartesian coordinate
  * system
  * @author Dan
