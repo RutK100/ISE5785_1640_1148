@@ -4,6 +4,7 @@ import primitives.Color;
 import primitives.Point;
 import primitives.Ray;
 import scene.Scene;
+import geometries.Intersectable. Intersection;
 
 import java.util.List;
 
@@ -25,7 +26,7 @@ public class SimpleRayTracer extends RayTracerBase {
     @Override
     public Color traceRay(Ray ray) {
         // Find intersection points of the ray with the geometries in the scene
-        List<Point> intersections = scene.geometries.findIntersections(ray);
+        List<Intersection> intersections = scene.geometries.calculateIntersections(ray);
 
         // If there are no intersections, return the background color
         if (intersections == null || intersections.isEmpty()) {
@@ -33,40 +34,40 @@ public class SimpleRayTracer extends RayTracerBase {
         }
 
         // Find the closest intersection point to the ray's origin
-        Point closestPoint = findClosestPoint(intersections, ray);
+        Intersection closestIntersection = findClosestIntersection(intersections, ray);
 
         // Return the color at the closest point (currently only ambient light)
-        return calcColor(closestPoint);
+        return calcColor(closestIntersection);
     }
 
     /**
      * Calculates the color at a given point in the scene.
-     * Currently returns only the ambient light component.
+     * return the ambient light component and his emission.
      *
-     * @param point the point to calculate the color for
+     * @param intersection the point to calculate the color for
      * @return the color at the given point
      */
-    private Color calcColor(Point point) {
-        return scene.ambientLight.getIntensity();
+    private Color calcColor(Intersection intersection) {
+        return scene.ambientLight.getIntensity().add(intersection.geometry.getEmission());
     }
 
     /**
      * Finds the closest point to the ray's origin from a list of intersection points.
      *
-     * @param points list of intersection points
+     * @param intersections list of intersection points
      * @param ray the ray whose origin is used for distance calculation
      * @return the closest point to the ray's origin
      */
-    private Point findClosestPoint(List<Point> points, Ray ray) {
+    private Intersection findClosestIntersection(List<Intersection> intersections, Ray ray) {
         Point origin = ray.getHead();
-        Point closest = null;
+        Intersection closest = null;
         double minDistance = Double.POSITIVE_INFINITY;
 
-        for (Point p : points) {
-            double distance = p.distance(origin);
+        for (Intersection i : intersections) {
+            double distance = i.point.distance(origin);
             if (distance < minDistance) {
                 minDistance = distance;
-                closest = p;
+                closest = i;
             }
         }
 

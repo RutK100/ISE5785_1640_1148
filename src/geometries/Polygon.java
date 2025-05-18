@@ -9,7 +9,7 @@ import primitives.*;
  * system
  * @author Dan
  */
-public class Polygon implements Geometry {
+public class Polygon extends Geometry {
    /** List of polygon's vertices */
    protected final List<Point> vertices;
    /** Associated plane in which the polygon lays */
@@ -80,7 +80,7 @@ public class Polygon implements Geometry {
    public Vector getNormal(Point point) { return plane.getNormal(new Point(1,2,3) );}
 
    @Override
-   public List<Point> findIntersections(Ray ray) {
+   public List<Intersection> calculateIntersectionsHelper(Ray ray) {
       return null;
    }
 }

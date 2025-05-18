@@ -12,7 +12,7 @@ import static primitives.Util.isZero;
 /**
  * Class representing a plane in 3D space.
  */
-public class Plane implements Geometry {
+public class Plane extends Geometry {
 
     /**
      * A point on the plane.
@@ -66,7 +66,7 @@ public class Plane implements Geometry {
     }
 
     @Override
-    public List<Point> findIntersections(Ray ray) {
+    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
         Vector QP0;// Q-P0
         try {
             // check if the ray start in the plane
@@ -82,7 +82,7 @@ public class Plane implements Geometry {
             return null;
         double t = alignZero(numerator / denominator);
         if (t > 0)
-            return List.of(ray.getPoint(t));
+            return List.of(new Intersection(ray.getPoint(t), this));
         return null;
     }
 }

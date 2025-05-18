@@ -1,6 +1,8 @@
 package primitives;
 
 import java.util.List;
+import geometries.Intersectable.Intersection;
+
 
 import static primitives.Util.isZero;
 
@@ -71,24 +73,30 @@ public Point getHead() {return head;}
      * @param points list of points to check
      * @return the closest point to the ray's origin, or null if the list is empty or null
      */
-    public Point findClosestPoint(List<Point> points) {
+    public Intersection findClosestIntersection(List<Intersection> points) {
         if (points == null || points.isEmpty()) {
             return null;
         }
 
-        Point closestPoint = null;
+        Intersection closestPoint = null;
         double minDistance = Double.POSITIVE_INFINITY;
 
-        for (Point point : points) {
-            double distance = point.distance(head);
+        for (Intersection intersection : points) {
+            double distance = intersection.point.distance(head);
             if (distance < minDistance) {
                 minDistance = distance;
-                closestPoint = point;
+                closestPoint = intersection;
             }
         }
 
         return closestPoint;
     }
+
+    public Point findClosestPoint(List<Point> points) {
+        return points == null ? null
+                : findClosestIntersection(points.stream().map(p -> new Intersection(p, null)).toList()).point;
+    }
+
 
 
 }

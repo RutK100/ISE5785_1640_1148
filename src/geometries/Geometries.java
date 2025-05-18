@@ -9,8 +9,8 @@ import java.util.List;
 /**
  * A collection of intersectable geometries.
  */
-public class Geometries implements Intersectable {
-    private List<Intersectable> _geometries = new LinkedList<>();
+public class Geometries extends Intersectable {
+    private List<Intersectable> geometriesList = new LinkedList<>();
 
     /**
      * Default constructor that creates an empty geometries list.
@@ -33,17 +33,18 @@ public class Geometries implements Intersectable {
      */
     public void add(Intersectable... geometries) {
         for (Intersectable geo : geometries) {
-            _geometries.add(geo);
+            geometriesList.add(geo);
         }
     }
 
         @Override
-        public List<Point> findIntersections(Ray ray) {
-            List<Point> intersections = new LinkedList<>();
+        public List<Intersection> calculateIntersectionsHelper(Ray ray) {
+            List<Intersection> intersections = new LinkedList<>();
 
             // Iterate over all geometries in the collection and add their intersections to the list
-            for (Intersectable geometry : _geometries) {
-                List<Point> geoIntersections = geometry.findIntersections(ray);
+            for (Intersectable geometry : geometriesList) {
+                List<Intersection> geoIntersections = geometry.calculateIntersectionsHelper(ray);
+
 
                 if (geoIntersections != null) {
                     intersections.addAll(geoIntersections);

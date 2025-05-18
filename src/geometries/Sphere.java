@@ -53,13 +53,13 @@ public class Sphere extends RadialGeometry {
      * @return a list of intersection points, or null if no intersections are found
      */
     @Override
-    public List<Point> findIntersections(Ray ray) {
+    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
         Vector u;
         try {
             u = center.subtract(ray.getHead()); // o - p0
         } catch (IllegalArgumentException e) {
             // If the ray starts at the center of the sphere
-            return List.of(ray.getPoint(radius)); // A point on the sphere
+            return List.of(new Intersection(ray.getPoint(radius), this)); // A point on the sphere
         }
 
         double tm = alignZero(ray.getDirection().dotProduct(u)); // tm is the projection of vector u onto the ray's direction
@@ -74,13 +74,13 @@ public class Sphere extends RadialGeometry {
         double t1 = tm + th; // The first intersection
         double t2 = tm - th; // The second intersection
 
-        List<Point> intersections = new ArrayList<>();
+        List<Intersection> intersections = new ArrayList<>();
 
         if (t1 > 0) {
-            intersections.add(ray.getPoint(t1)); // If the first intersection is positive, add it
+            intersections.add( new Intersection(ray.getPoint(t1),this)); // If the first intersection is positive, add it
         }
         if (t2 > 0 && t1 != t2) { // If the second intersection is positive, add it (and it's different from the first one)
-            intersections.add(ray.getPoint(t2));
+            intersections.add(new Intersection(ray.getPoint(t2), this));
         }
 
         return intersections.isEmpty() ? null : intersections; // If no intersections, return null
