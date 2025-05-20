@@ -87,6 +87,7 @@ public Point getHead() {return head;}
                 minDistance = distance;
                 closestPoint = intersection;
             }
+
         }
 
         return closestPoint;
@@ -94,8 +95,9 @@ public Point getHead() {return head;}
 
     public Point findClosestPoint(List<Point> points) {
         return points == null ? null
-                : findClosestIntersection(points.stream().map(p -> new Intersection(p, null)).toList()).point;
+                : findClosestIntersection(points.stream().map(p -> new Intersection(p,null)).toList()).point;
     }
+
 
 
 

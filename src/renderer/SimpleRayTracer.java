@@ -1,12 +1,14 @@
 package renderer;
 
-import primitives.Color;
-import primitives.Point;
-import primitives.Ray;
+import geometries.Geometry;
+import lighting.LightSource;
+import primitives.*;
 import scene.Scene;
 import geometries.Intersectable. Intersection;
 
 import java.util.List;
+
+import static primitives.Util.alignZero;
 
 /**
  * A simple ray tracer that returns the ambient light color if the ray hits a geometry,
@@ -74,4 +76,45 @@ public class SimpleRayTracer extends RayTracerBase {
 
         return closest;
     }
+
+    private boolean preprocessIntersection(Intersection intersection, Vector direction) {
+        intersection.rayDirection = direction;
+        intersection.normalBeforeHit = intersection.geometry.getNormal(intersection.point);
+        intersection.rayNormalDotProduct = alignZero(direction.dotProduct(intersection.normalBeforeHit));
+        return (intersection.rayNormalDotProduct != 0);
+    }
+
+    private boolean setLightSource(Intersection intersection, LightSource lightSource) {
+        intersection.lightSource = lightSource;
+        intersection.lightDirection = lightSource.getL(intersection.point);
+        intersection.lightNormalDotProduct = alignZero(intersection.lightDirection.dotProduct(intersection.normalBeforeHit));
+        return intersection.lightNormalDotProduct * intersection.rayNormalDotProduct > 0;
+    }
+
+
+    private Color calcColorLocalEffects(Intersection intersection) {
+        Color color = intersection.geometry.getEmission();
+        for (LightSource lightSource : scene.lights) {
+            if (!setLightSource(intersection, lightSource))
+                continue;
+
+            Color iL = lightSource.getIntensity(intersection.point);
+            color = color.add(iL.scale(calcDiffusive(intersection)), iL.scale(calcSpecular(intersection)));
+        }
+        return color;
+    }
+
+    private Double3 calcDiffusive(Intersection intersection) {
+        return intersection.material.kd.scale(Math.abs(intersection.lightNormalDotProduct));
+    }
+
+    private Double3 calcSpecular(Intersection intersection) {
+        Vector r = intersection.lightDirection
+                .subtract(intersection.normalBeforeHit.scale(2 * intersection.lightNormalDotProduct));
+        double minusVR = -alignZero(intersection.rayDirection.dotProduct(r));
+        return minusVR <= 0 ? Double3.ZERO
+                : intersection.material.ks.scale(Math.pow(minusVR, intersection.material.nsh));
+    }
+
+
 }

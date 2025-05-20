@@ -1,7 +1,10 @@
 package geometries;
 
+import lighting.LightSource;
+import primitives.Material;
 import primitives.Point;
 import primitives.Ray;
+import primitives.Vector;
 
 import java.util.List;
 import java.util.Objects;
@@ -23,6 +26,22 @@ public abstract class Intersectable {
     public static class Intersection {
         public final Geometry geometry;
         public final Point point;
+        /** Material properties at the intersection point */
+        public final Material material;
+        /** Direction vector of the incoming ray */
+        public Vector rayDirection;
+        /** Normal vector at the intersection point before hit */
+        public Vector normalBeforeHit;
+        /** Dot product between ray direction and normal vector */
+        public double rayNormalDotProduct;
+        /** Light source affecting this intersection point */
+        public LightSource lightSource;
+        /** Direction vector from light source to intersection point */
+        public Vector lightDirection;
+        /** Dot product between light direction and normal vector */
+        public double lightNormalDotProduct;
+
+
 
         /**
          * constructor to init two filed
@@ -30,8 +49,15 @@ public abstract class Intersectable {
          */
         public Intersection (Point point, Geometry geometry)
         {
+            if(geometry== null)
+            {
+                throw new IllegalArgumentException("geometry cannot be null");
+            }
             this.geometry=geometry;
+            this.material=geometry.getMaterial();
             this.point=point;
+
+
         }
 
         /**
