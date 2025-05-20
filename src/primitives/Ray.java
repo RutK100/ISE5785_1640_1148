@@ -97,8 +97,4 @@ public Point getHead() {return head;}
         return points == null ? null
                 : findClosestIntersection(points.stream().map(p -> new Intersection(p,null)).toList()).point;
     }
-
-
-
-
 }

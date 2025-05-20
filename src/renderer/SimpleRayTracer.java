@@ -39,7 +39,7 @@ public class SimpleRayTracer extends RayTracerBase {
         Intersection closestIntersection = findClosestIntersection(intersections, ray);
 
         // Return the color at the closest point (currently only ambient light)
-        return calcColor(closestIntersection);
+        return calcColor(closestIntersection,ray);
     }
 
     /**
@@ -49,9 +49,12 @@ public class SimpleRayTracer extends RayTracerBase {
      * @param intersection the point to calculate the color for
      * @return the color at the given point
      */
-    private Color calcColor(Intersection intersection) {
+    private Color calcColor(Intersection intersection,Ray ray) {
+        if (!preprocessIntersection(intersection, ray.getDirection())) {
+            return Color.BLACK;
+        }
         return scene.ambientLight.getIntensity().scale(intersection.geometry.getMaterial().ka)
-                .add(intersection.geometry.getEmission());
+                .add(calcColorLocalEffects(intersection));
     }
 
     /**

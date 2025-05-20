@@ -16,6 +16,7 @@ public abstract class Intersectable {
         var list = calculateIntersections(ray);
         return list == null ? null : list.stream().map(intersection -> intersection.point).toList();
     }
+
     protected abstract List<Intersection>calculateIntersectionsHelper(Ray ray);
 
     public final List<Intersection> calculateIntersections(Ray ray)
@@ -40,8 +41,6 @@ public abstract class Intersectable {
         public Vector lightDirection;
         /** Dot product between light direction and normal vector */
         public double lightNormalDotProduct;
-
-
 
         /**
          * constructor to init two filed
@@ -71,9 +70,4 @@ public abstract class Intersectable {
             return Objects.equals(geometry, that.geometry) && Objects.equals(point, that.point);
         }
     } //end class
-
-
-
-
-
 }
