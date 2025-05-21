@@ -106,5 +106,4 @@ class CameraTest {
               .build();
       assertEquals(location, camera.getP0(), "Camera location is not set correctly");
    }
-
 }
