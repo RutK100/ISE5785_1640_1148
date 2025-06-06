@@ -4,7 +4,10 @@ public class Material {
    public Double3 ka=Double3.ONE;
    public Double3 kd =Double3.ZERO;
    public Double3 ks= Double3.ZERO;
-   public int nsh=0;
+   public Double3 kt = Double3.ZERO;
+   public Double3 kr = Double3.ZERO;
+
+    public int nsh=0;
 
     public Material setNsh(int nsh) {
         this.nsh = nsh;
@@ -37,4 +40,27 @@ public class Material {
         this.ka= new Double3(ka);
         return this;
     }
+
+    public Material setKt(Double3 kt) {
+        this.kt = kt;
+        return this;
+    }
+    public Material setKt(double kt) {
+        this.kt = new Double3(kt);
+        return this;
+    }
+
+
+
+    public Material setKr(Double3 kr) {
+        this.kr = kr;
+        return this;
+    }
+    public Material setKr(double kr) {
+        this.kr = new Double3(kr);
+        return this;
+    }
+
+
+
 }
