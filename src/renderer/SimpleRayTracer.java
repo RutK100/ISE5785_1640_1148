@@ -125,8 +125,6 @@ public class SimpleRayTracer extends RayTracerBase {
     }
 
 
-
-
     /**
      * Finds the closest point to the ray's origin from a list of intersection points.
      *
@@ -135,7 +133,7 @@ public class SimpleRayTracer extends RayTracerBase {
      * @return the closest point to the ray's origin
      */
     private Intersection findClosestIntersection(List<Intersection> intersections, Ray ray) {
-        Point origin = ray.getHead();
+        Point origin = ray.getPoint(0);
         Intersection closest = null;
         double minDistance = Double.POSITIVE_INFINITY;
 

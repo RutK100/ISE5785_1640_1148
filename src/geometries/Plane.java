@@ -78,7 +78,7 @@ public class Plane extends Geometry {
         Vector QP0; // Vector from ray start to plane point
 
         try {
-            QP0 = q.subtract(ray.getHead());
+            QP0 = q.subtract(ray.getPoint(0));
         } catch (IllegalArgumentException ex) {
             return null; // Ray starts on the plane
         }

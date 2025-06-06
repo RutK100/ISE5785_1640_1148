@@ -36,7 +36,7 @@ public class Triangle extends Polygon
             return null; // No intersection with the plane
 
         // Check if the point lies inside the triangle
-        Point p0 = ray.getHead();
+        Point p0 = ray.getPoint(0);
         Vector v = ray.getDirection();
         Vector v1 = vertices.get(0).subtract(p0);
         Vector v2 = vertices.get(1).subtract(p0);

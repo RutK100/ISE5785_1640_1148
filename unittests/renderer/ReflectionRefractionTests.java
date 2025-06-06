@@ -25,7 +25,7 @@ class ReflectionRefractionTests {
    private final Camera.Builder cameraBuilder = Camera.getBuilder()     //
       .setRayTracer(scene, RayTracerType.SIMPLE);
 
-   /** Produce a picture of a sphere lighted by a spot light */
+   /** Produce a picture of a sphere lighted by a spotlight */
    @Test
    void twoSpheres() {
       scene.geometries.add( //

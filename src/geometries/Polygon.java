@@ -94,7 +94,7 @@ public class Polygon extends Geometry {
       if (intersections == null)
          return null;
 
-      Point p0 = ray.getHead();
+      Point p0 = ray.getPoint(0);
       Vector dir = ray.getDirection();
 
       double sign = 0;

@@ -32,24 +32,21 @@ public class Ray {
         this.head = point;
         direction = dir.normalize();
     }
-
+    
     /**
-     * Constructor for Ray.
+     * Construct a ray with a small shift along a normal to avoid self-intersection
      *
-     * @param head the starting point of the ray
-     * @param direction the direction vector of the ray
-     * @param normal the normal vector used to shift the ray's origin slightly to avoid self-intersections
+     * @param point  the point to start the ray from
+     * @param direction the direction of the ray
+     * @param normal the normal to use for shifting the origin
      */
-
-    public Ray(Point head, Vector direction, Vector normal) {
-        Vector delta = normal.scale(direction.dotProduct(normal) > 0 ? DELTA : -DELTA);
-        this.head = head.add(delta);
+    public Ray(Point point, Vector direction, Vector normal) {
         this.direction = direction.normalize();
+        double dotProduct = normal.dotProduct(this.direction);
+        Vector delta = normal.scale((dotProduct > 0 ? DELTA : -DELTA));
+        this.head = point.add(delta);
     }
 
-    public Point getHead() {
-        return head;
-    }
 
     public Vector getDirection() {return direction;}
     /**

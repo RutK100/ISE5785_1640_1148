@@ -54,7 +54,7 @@ public class Sphere extends RadialGeometry {
     public List<Intersection> calculateIntersectionsHelper(Ray ray, double maxDistance) {
         Vector u;
         try {
-            u = center.subtract(ray.getHead()); // o - p0
+            u = center.subtract(ray.getPoint(0)); // o - p0
         } catch (IllegalArgumentException e) {
             // If the ray starts at the center of the sphere
             return alignZero(radius - maxDistance) <= 0
