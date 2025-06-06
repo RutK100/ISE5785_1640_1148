@@ -37,22 +37,27 @@ public class Geometries extends Intersectable {
         }
     }
 
-        @Override
-        public List<Intersection> calculateIntersectionsHelper(Ray ray) {
-            List<Intersection> intersections = new LinkedList<>();
+    /**
+     * Calculates all intersection points between a ray and all geometries in this collection,
+     * but only includes intersections within the given maximum distance.
+     *
+     * @param ray the ray to intersect with the geometries
+     * @param maxDistance the maximum allowed distance from the ray origin
+     * @return list of intersections within range, or null if none
+     */
+    @Override
+    protected List<Intersection> calculateIntersectionsHelper(Ray ray, double maxDistance) {
+        List<Intersection> intersections = new LinkedList<>();
 
-            // Iterate over all geometries in the collection and add their intersections to the list
-            for (Intersectable geometry : geometriesList) {
-                List<Intersection> geoIntersections = geometry.calculateIntersectionsHelper(ray);
-
-
-                if (geoIntersections != null) {
-                    intersections.addAll(geoIntersections);
-                }
+        for (Intersectable geometry : geometriesList) {
+            List<Intersection> geoIntersections = geometry.calculateIntersections(ray, maxDistance);
+            if (geoIntersections != null) {
+                intersections.addAll(geoIntersections);
             }
-
-            // Return the list of all intersection points found
-            return intersections.isEmpty() ? null : intersections;
         }
 
+        return intersections.isEmpty() ? null : intersections;
     }
+
+
+}

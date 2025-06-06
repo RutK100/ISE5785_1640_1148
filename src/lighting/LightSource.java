@@ -18,4 +18,6 @@ public interface LightSource {
      * @return {@link  Vector} from light source to the point
      */
     Vector getL(Point p);
+    double getDistance(Point point);
+
 }

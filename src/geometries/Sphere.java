@@ -43,48 +43,53 @@ public class Sphere extends RadialGeometry {
     }
 
     /**
-     * Finds the intersection points of a ray with a sphere.
-     * <p>
-     * This method calculates the points where a given ray intersects with the sphere centered at the "center"
-     * with a specified radius. If no intersection is found, the method returns null.
-     * If the ray starts at the center of the sphere, it will return a point on the sphere's surface.
+     * Calculates the intersection points of a ray with a sphere,
+     * considering only points up to a maximum distance from the ray's origin.
      *
-     * @param ray the ray to check for intersections
-     * @return a list of intersection points, or null if no intersections are found
+     * @param ray the ray to intersect with the sphere
+     * @param maxDistance the maximum distance from the ray's origin to consider intersections
+     * @return a list of intersection points within the given distance, or null if none are found
      */
     @Override
-    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
+    public List<Intersection> calculateIntersectionsHelper(Ray ray, double maxDistance) {
         Vector u;
         try {
             u = center.subtract(ray.getHead()); // o - p0
         } catch (IllegalArgumentException e) {
             // If the ray starts at the center of the sphere
-            return List.of(new Intersection(ray.getPoint(radius), this)); // A point on the sphere
+            return alignZero(radius - maxDistance) <= 0
+                    ? List.of(new Intersection(ray.getPoint(radius), this))
+                    : null;
         }
 
-        double tm = alignZero(ray.getDirection().dotProduct(u)); // tm is the projection of vector u onto the ray's direction
-        double dSquared = alignZero(u.lengthSquared() - tm * tm); // The squared distance from the ray to the center of the sphere
-        if (dSquared > radius * radius) {
-            return null; // If the distance is greater than the radius of the sphere, no intersection
+        double tm = alignZero(ray.getDirection().dotProduct(u));
+        double dSquared = alignZero(u.lengthSquared() - tm * tm);
+        double radiusSquared = alignZero(radius * radius);
+
+        if (dSquared > radiusSquared) {
+            return null;
         }
 
-        double d = Math.sqrt(dSquared); // The distance from the ray to the center of the sphere
-        double th = Math.sqrt(radius * radius - d * d); // The length of the intersection segment
+        if (alignZero(dSquared - radiusSquared) == 0) {
+            return null;
+        }
 
-        double t1 = tm + th; // The first intersection
-        double t2 = tm - th; // The second intersection
+        double th = Math.sqrt(radiusSquared - dSquared);
+        double t1 = alignZero(tm + th);
+        double t2 = alignZero(tm - th);
 
         List<Intersection> intersections = new ArrayList<>();
 
-        if (t1 > 0) {
-            intersections.add( new Intersection(ray.getPoint(t1),this)); // If the first intersection is positive, add it
+        if (t1 > 0 && alignZero(t1 - maxDistance) <= 0) {
+            intersections.add(new Intersection(ray.getPoint(t1), this));
         }
-        if (t2 > 0 && t1 != t2) { // If the second intersection is positive, add it (and it's different from the first one)
+        if (t2 > 0 && t1 != t2 && alignZero(t2 - maxDistance) <= 0) {
             intersections.add(new Intersection(ray.getPoint(t2), this));
         }
 
-        return intersections.isEmpty() ? null : intersections; // If no intersections, return null
+        return intersections.isEmpty() ? null : intersections;
     }
+
 
 
 

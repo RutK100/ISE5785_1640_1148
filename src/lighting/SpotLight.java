@@ -59,9 +59,10 @@ public class SpotLight extends PointLight {
         return color.scale(factor);
     }
 
-//    @Override
-//    public Vector getL(Point p) {
-//        return super.getL(p);
-//    }
+    @Override
+    public double getDistance(Point point) {
+        return getPosition().distance(point);
+    }
+
 
 }

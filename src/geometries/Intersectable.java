@@ -11,19 +11,53 @@ import java.util.Objects;
 
 public abstract class Intersectable {
 
-    public final List<Point> findIntersections(Ray ray)
-    {
+    /**
+     * Finds intersection points between the given ray and geometries.
+     *
+     * @param ray the ray to intersect with geometries
+     * @return list of intersection points or null if none found
+     */
+    public final List<Point> findIntersections(Ray ray) {
         var list = calculateIntersections(ray);
         return list == null ? null : list.stream().map(intersection -> intersection.point).toList();
     }
 
-    protected abstract List<Intersection>calculateIntersectionsHelper(Ray ray);
-
-    public final List<Intersection> calculateIntersections(Ray ray)
-    {
-        return calculateIntersectionsHelper(ray);
+    /**
+     * Calculates all intersections between a ray and geometries
+     * without limiting the distance (uses infinite distance).
+     *
+     * @param ray the ray to check for intersections
+     * @return list of intersections or null if none
+     */
+    public final List<Intersection> calculateIntersections(Ray ray) {
+        return calculateIntersections(ray, Double.POSITIVE_INFINITY);
     }
 
+    /**
+     * Calculates all intersections between a ray and geometries
+     * within a given maximum distance.
+     *
+     * @param ray the ray to check for intersections
+     * @param maxDistance maximum allowed distance for intersection points
+     * @return list of intersections or null if none
+     */
+    public final List<Intersection> calculateIntersections(Ray ray, double maxDistance) {
+        return calculateIntersectionsHelper(ray, maxDistance);
+    }
+
+    /**
+     * Abstract method for implementing intersection logic in derived geometry classes.
+     *
+     * @param ray the ray to check for intersections
+     * @param maxDistance maximum allowed distance for intersection points
+     * @return list of intersections or null if none
+     */
+    protected abstract List<Intersection> calculateIntersectionsHelper(Ray ray, double maxDistance);
+
+
+
+
+    //the class------------------------------------------------------------------------------------
     public static class Intersection {
         public final Geometry geometry;
         public final Point point;
@@ -48,15 +82,15 @@ public abstract class Intersectable {
          */
         public Intersection (Point point, Geometry geometry)
         {
-            if(geometry== null)
-            {
-                throw new IllegalArgumentException("geometry cannot be null");
-            }
-            this.geometry=geometry;
-            this.material=geometry.getMaterial();
             this.point=point;
+            this.geometry=geometry;
+            if(geometry!=null) {
+                this.material=geometry.getMaterial();
 
-
+            }
+            else {
+                this.material=null;
+            }
         }
 
         /**

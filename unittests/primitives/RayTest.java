@@ -84,7 +84,7 @@ class RayTest {
         Vector direction = new Vector(1, 0, 0);
         Ray ray = new Ray(direction, p0);
 
-        List<Point> points = Arrays.asList();
+        List<Point> points = null;
 
         // Act
         Point closestPoint = ray.findClosestPoint(points);

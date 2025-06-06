@@ -65,25 +65,39 @@ public class Plane extends Geometry {
         return normal;
     }
 
+    /**
+     * Calculates intersection between the plane and a given ray,
+     * only if the intersection point is within the specified maximum distance.
+     *
+     * @param ray the ray to intersect with the plane
+     * @param maxDistance the maximum allowed distance from the ray's origin
+     * @return list with one intersection if within range, or null if none
+     */
     @Override
-    public List<Intersection> calculateIntersectionsHelper(Ray ray) {
-        Vector QP0;// Q-P0
+    public List<Intersection> calculateIntersectionsHelper(Ray ray, double maxDistance) {
+        Vector QP0; // Vector from ray start to plane point
+
         try {
-            // check if the ray start in the plane
             QP0 = q.subtract(ray.getHead());
         } catch (IllegalArgumentException ex) {
-            return null;// The ray start in the plane
+            return null; // Ray starts on the plane
         }
+
         double numerator = alignZero(normal.dotProduct(QP0));
         double denominator = alignZero(normal.dotProduct(ray.getDirection()));
-        // if the ray start at the plane or parallel to the plane or composed in the
-        // plane there is no intersection point
+
+        // Ray is parallel or lies in the plane — no intersection
         if (isZero(numerator) || isZero(denominator))
             return null;
+
         double t = alignZero(numerator / denominator);
-        if (t > 0)
+
+        // Only add if t is in front of ray and within max distance
+        if (t > 0 && alignZero(t - maxDistance) <= 0)
             return List.of(new Intersection(ray.getPoint(t), this));
+
         return null;
     }
+
 }
 

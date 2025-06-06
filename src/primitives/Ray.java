@@ -10,6 +10,7 @@ import static primitives.Util.isZero;
  * Class representing a ray in 3D space.
  */
 public class Ray {
+    public static final double DELTA = 0.1;
 
     /**
      * The starting point (head) of the ray.
@@ -31,7 +32,25 @@ public class Ray {
         this.head = point;
         direction = dir.normalize();
     }
-public Point getHead() {return head;}
+
+    /**
+     * Constructor for Ray.
+     *
+     * @param head the starting point of the ray
+     * @param direction the direction vector of the ray
+     * @param normal the normal vector used to shift the ray's origin slightly to avoid self-intersections
+     */
+
+    public Ray(Point head, Vector direction, Vector normal) {
+        Vector delta = normal.scale(direction.dotProduct(normal) > 0 ? DELTA : -DELTA);
+        this.head = head.add(delta);
+        this.direction = direction.normalize();
+    }
+
+    public Point getHead() {
+        return head;
+    }
+
     public Vector getDirection() {return direction;}
     /**
      * Checks if this ray is equal to another object.

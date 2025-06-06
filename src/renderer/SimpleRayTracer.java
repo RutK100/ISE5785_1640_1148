@@ -21,6 +21,42 @@ public class SimpleRayTracer extends RayTracerBase {
      *
      * @param scene the scene to be rendered
      */
+
+    private static final double DELTA = 0.1;
+
+
+    /**
+     * Checks if a point of intersection is not blocked from all light sources.
+     * If any object is found between the intersection point and a light source,
+     * the point is considered shaded (not fully lit).
+     *
+     * @param intersection the intersection point to check for shading
+     * @return true if the point is not blocked from any light source (fully lit), false if it is shaded
+     */
+    private boolean unshaded(Intersection intersection) {
+        for (LightSource light : scene.lights) {
+            Vector l = light.getL(intersection.point);
+            Vector lightDirection = l.scale(-1);
+
+            // Shadow ray is moved from the point – uses normal
+            Ray lightRay = new Ray(intersection.point, lightDirection, intersection.normalBeforeHit);
+
+            // Distance from the intersection point to the light source
+            double lightDistance = light.getDistance(intersection.point);
+
+            // Call with maximum distance
+            List<Intersection> shadowIntersections = scene.geometries.calculateIntersections(lightRay, lightDistance);
+            if (shadowIntersections != null && !shadowIntersections.isEmpty()) {
+                return false; // A blocking object exists
+            }
+        }
+        return true; // No block → illuminated
+    }
+
+
+
+
+
     public SimpleRayTracer(Scene scene) {
         super(scene);
     }
@@ -97,15 +133,22 @@ public class SimpleRayTracer extends RayTracerBase {
 
     private Color calcColorLocalEffects(Intersection intersection) {
         Color color = intersection.geometry.getEmission();
+
         for (LightSource lightSource : scene.lights) {
             if (!setLightSource(intersection, lightSource))
                 continue;
-
+            if (!unshaded(intersection))
+                continue;
             Color iL = lightSource.getIntensity(intersection.point);
-            color = color.add(iL.scale(calcDiffusive(intersection)), iL.scale(calcSpecular(intersection)));
+            color = color.add(
+                    iL.scale(calcDiffusive(intersection)),
+                    iL.scale(calcSpecular(intersection))
+            );
         }
         return color;
     }
+
+
 
     private Double3 calcDiffusive(Intersection intersection) {
         return intersection.material.kd.scale(Math.abs(intersection.lightNormalDotProduct));

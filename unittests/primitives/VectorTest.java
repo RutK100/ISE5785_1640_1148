@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class VectorTest {
 
+    public static final double DELTA = 0.00001;
     Vector vector = new Vector(1, 2, 3);
     Vector vector2 = new Vector(2 ,4, 6);
     Vector vector3 = new Vector(-1 ,-2, -3);
@@ -35,7 +36,7 @@ class VectorTest {
     @Test
     void testLengthSquared() {
         // ============ Equivalence Partitions Tests ==============
-        assertEquals(14, vector.lengthSquared(), 0.00001, "failure lengthSquared calculation");
+        assertEquals(14, vector.lengthSquared(), DELTA, "failure lengthSquared calculation");
     }
 
     /**
@@ -45,7 +46,7 @@ class VectorTest {
     @Test
     void testLength() {
         // ============ Equivalence Partitions Tests ==============
-        assertEquals(3, vector3.length(), 0.00001, "failure length calculation");
+        assertEquals(5, vector5.length(), DELTA, "failure length calculation");
     }
 
     /**
@@ -84,7 +85,7 @@ class VectorTest {
         assertEquals(28, vector.dotProduct(vector2), "dotProduct failed");
 
         // =============== Boundary Values Tests ==================
-        assertThrows(IllegalArgumentException.class, () -> vector.dotProduct(vector4),"dotProduct failed");
+        assertEquals(0, vector.dotProduct(vector4),DELTA,"dotProduct failed");
     }
 
     /**

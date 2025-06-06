@@ -80,8 +80,52 @@ public class Polygon extends Geometry {
    @Override
    public Vector getNormal(Point point) { return plane.getNormal(new Point(1,2,3) );}
 
+   /**
+    * Calculates intersection between the polygon and a given ray,
+    * only if the intersection point lies inside the polygon and within the max distance.
+    *
+    * @param ray the ray to intersect
+    * @param maxDistance the maximum allowed distance for intersection
+    * @return list with one intersection if valid, or null
+    */
    @Override
-   protected List<Intersection> calculateIntersectionsHelper(Ray ray) {
+   protected List<Intersection> calculateIntersectionsHelper(Ray ray, double maxDistance) {
+      List<Intersection> intersections = plane.calculateIntersectionsHelper(ray, maxDistance);
+      if (intersections == null)
+         return null;
+
+      Point p0 = ray.getHead();
+      Vector dir = ray.getDirection();
+
+      double sign = 0;
+
+      for (int i = 0; i < size; i++) {
+         Point vi = vertices.get(i);
+         Point vj = vertices.get((i + 1) % size);
+
+         Vector edge1 = vi.subtract(p0);
+         Vector edge2 = vj.subtract(p0);
+
+         Vector cross = edge1.crossProduct(edge2);
+         double dot = alignZero(dir.dotProduct(cross));
+
+         if (isZero(dot)) return null; // on edge
+
+         if (i == 0)
+            sign = dot;
+         else if (sign * dot < 0)
+            return null; // different sign → outside polygon
+      }
+
+      Point intersectionPoint = intersections.getFirst().point;
+      double distance = intersectionPoint.distance(p0);
+      if (alignZero(distance - maxDistance) <= 0) {
+         return List.of(new Intersection(intersectionPoint, this));
+      }
+
       return null;
    }
+
+
+
 }

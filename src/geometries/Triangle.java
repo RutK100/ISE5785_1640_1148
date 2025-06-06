@@ -6,6 +6,7 @@ import primitives.Vector;
 
 import java.util.List;
 
+import static primitives.Util.alignZero;
 import static primitives.Util.isZero;
 
 /**
@@ -20,29 +21,45 @@ public class Triangle extends Polygon
         super(point1, point2, point3);
     }
 
+    /**
+     * Calculates intersection between the triangle and a given ray,
+     * only if the intersection point lies inside the triangle and within the max distance.
+     *
+     * @param ray the ray to intersect with the triangle
+     * @param maxDistance the maximum allowed distance from the ray's origin
+     * @return list with one intersection if valid and within range, or null
+     */
     @Override
-    protected List<Intersection> calculateIntersectionsHelper(Ray ray) {
-        List<Intersection> intersections = plane.calculateIntersectionsHelper(ray);
-
+    protected List<Intersection> calculateIntersectionsHelper(Ray ray, double maxDistance) {
+        List<Intersection> intersections = plane.calculateIntersectionsHelper(ray, maxDistance);
         if (intersections == null)
-            return null;// there is no intersection point
-        // if the list isn't empty check if the point is on the triangle;
+            return null; // No intersection with the plane
+
+        // Check if the point lies inside the triangle
         Point p0 = ray.getHead();
         Vector v = ray.getDirection();
         Vector v1 = vertices.get(0).subtract(p0);
         Vector v2 = vertices.get(1).subtract(p0);
         Vector v3 = vertices.get(2).subtract(p0);
+
         double t1 = v.dotProduct(v1.crossProduct(v2).normalize());
-        if (isZero(t1))// if it is zero -no intersection and return.
-            return null;
+        if (isZero(t1)) return null;
+
         double t2 = v.dotProduct(v2.crossProduct(v3).normalize());
-        if (isZero(t2))
-            return null;
+        if (isZero(t2)) return null;
+
         double t3 = v.dotProduct(v3.crossProduct(v1).normalize());
-        // if all positive or negative so the point is on the triangle.
-        if ((t1 > 0 && t2 > 0 && t3 > 0) || (t1 < 0 && t2 < 0 && t3 < 0))
-            return List.of( new Intersection(intersections.getFirst().point,this));
-        return null;// no intersection.
-        // return super.findIntersections(ray);
+
+        // If all signs are the same → point is inside the triangle
+        if ((t1 > 0 && t2 > 0 && t3 > 0) || (t1 < 0 && t2 < 0 && t3 < 0)) {
+            Point intersectionPoint = intersections.getFirst().point;
+            double distance = intersectionPoint.distance(p0);
+            if (alignZero(distance - maxDistance) <= 0) {
+                return List.of(new Intersection(intersectionPoint, this));
+            }
+        }
+
+        return null;
     }
+
 }

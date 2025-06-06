@@ -7,6 +7,10 @@ import primitives.Vector;
 public class PointLight extends Light implements LightSource {
 
     private final Point position;
+    public  Point getPosition()
+    {
+        return position;
+    }
 
     private double kc = 1;
     private double kl = 0;
@@ -71,4 +75,9 @@ public class PointLight extends Light implements LightSource {
             return null;
         }
     }
+    @Override
+    public double getDistance(Point point) {
+        return position.distance(point);
+    }
+
 }
