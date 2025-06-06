@@ -4,7 +4,7 @@ import geometries.Geometry;
 import lighting.LightSource;
 import primitives.*;
 import scene.Scene;
-import geometries.Intersectable. Intersection;
+import geometries.Intersectable.Intersection;
 
 import java.util.List;
 
@@ -30,37 +30,41 @@ public class SimpleRayTracer extends RayTracerBase {
 
 
     /**
-     * Checks if a point of intersection is not blocked from all light sources.
-     * If any object is found between the intersection point and a light source,
-     * the point is considered shaded (not fully lit).
+     * Checks if a point is not in shadow.
+     * For each light source, casts a shadow ray toward the light and checks if any object blocks the light.
      *
-     * @param intersection the intersection point to check for shading
-     * @return true if the point is not blocked from any light source (fully lit), false if it is shaded
+     * @param intersection the intersection point to check for shadow
+     * @return true if the point is illuminated (no object blocks the light), false if it's in shadow
      */
     private boolean unshaded(Intersection intersection) {
+        // Iterate through all light sources in the scene
         for (LightSource light : scene.lights) {
+            // Get the light direction vector from the point toward the light source
             Vector l = light.getL(intersection.point);
-            Vector lightDirection = l.scale(-1);
+            Vector lightDirection = l.scale(-1); // Reverse direction for the shadow ray
 
-            // Shadow ray is moved from the point – uses normal
+            // Create a shadow ray from the point toward the light, slightly shifted along the normal
             Ray lightRay = new Ray(intersection.point, lightDirection, intersection.normalBeforeHit);
 
-            // Distance from the intersection point to the light source
+            // Calculate the distance from the point to the light source
             double lightDistance = light.getDistance(intersection.point);
 
-            // Call with maximum distance
+            // Find intersections of the shadow ray with geometries, up to the light source distance
             List<Intersection> shadowIntersections = scene.geometries.calculateIntersections(lightRay, lightDistance);
             if (shadowIntersections != null) {
-                for (Intersection i : shadowIntersections) {
-                    if (i.geometry.getMaterial().kt.lowerThan(MIN_CALC_COLOR_K)) {
-                        return false; // only opaque enough objects block light
+                Double3 ktr = Double3.ONE; // Start with full transparency
+                for (Intersection shadowIntersection : shadowIntersections) {
+                    // Multiply by the transparency coefficient of each intersected object
+                    ktr = ktr.product(shadowIntersection.geometry.getMaterial().kt);
+                    // If transparency becomes too low, the light is blocked
+                    if (ktr.lowerThan(MIN_CALC_COLOR_K)) {
+                        return false; // Point is in shadow
                     }
                 }
             }
         }
-        return true; // No blocking geometry – fully lit
+        return true; // No object blocked the light, point is illuminated
     }
-
 
 
     /**
@@ -78,7 +82,6 @@ public class SimpleRayTracer extends RayTracerBase {
     }
 
 
-
     public SimpleRayTracer(Scene scene) {
         super(scene);
     }
@@ -93,43 +96,10 @@ public class SimpleRayTracer extends RayTracerBase {
     }
 
     /**
-     * Calculates the color at the point of intersection using recursive ray tracing.
-     * This method initializes the recursive calculation by setting the ray direction
-     * and invoking the detailed recursive method with the maximum allowed depth and initial attenuation.
-     *
-     * @param intersection the intersection data including the geometry and hit point
-     * @param ray          the original ray that caused the intersection
-     * @return the calculated color at the intersection point
-     */
-    private Color calcColor(Intersection intersection, Ray ray) {
-        intersection.rayDirection = ray.getDirection();
-        return calcColor(intersection, MAX_CALC_COLOR_LEVEL, INITIAL_K);
-    }
-
-
-    /**
-     * Calculates the color at the intersection point including local lighting effects only.
-     *
-     * @param intersection the intersection point
-     * @param level recursion depth (not used yet)
-     * @param k accumulated transparency/reflection factor (not used yet)
-     * @return the calculated color
-     */
-    private Color calcColor(Intersection intersection, int level, Double3 k) {
-        if (!preprocessIntersection(intersection, intersection.rayDirection)) {
-            return Color.BLACK;
-        }
-
-        return scene.ambientLight.getIntensity().scale(intersection.geometry.getMaterial().ka)
-                .add(calcColorLocalEffects(intersection));
-    }
-
-
-    /**
      * Finds the closest point to the ray's origin from a list of intersection points.
      *
      * @param intersections list of intersection points
-     * @param ray the ray whose origin is used for distance calculation
+     * @param ray           the ray whose origin is used for distance calculation
      * @return the closest point to the ray's origin
      */
     private Intersection findClosestIntersection(List<Intersection> intersections, Ray ray) {
@@ -163,23 +133,32 @@ public class SimpleRayTracer extends RayTracerBase {
     }
 
 
-    private Color calcColorLocalEffects(Intersection intersection) {
-        Color color = intersection.geometry.getEmission();
+    /**
+     * Calculates the overall transparency (ktr) from the intersection point to the light source.
+     * If the transparency drops below MIN_CALC_COLOR_K, the light is mostly blocked.
+     *
+     * @param intersection the intersection point to check for partial shadow
+     * @param light        the light source to test against
+     * @return the cumulative transparency (Double3) from the point to the light
+     */
+    private Double3 transparency(Intersection intersection, LightSource light) {
+        Vector l = light.getL(intersection.point);
+        Vector lightDirection = l.scale(-1);
+        Ray lightRay = new Ray(intersection.point, lightDirection, intersection.normalBeforeHit);
+        double lightDistance = light.getDistance(intersection.point);
 
-        for (LightSource lightSource : scene.lights) {
-            if (!setLightSource(intersection, lightSource))
-                continue;
-            if (!unshaded(intersection))
-                continue;
-            Color iL = lightSource.getIntensity(intersection.point);
-            color = color.add(
-                    iL.scale(calcDiffusive(intersection)),
-                    iL.scale(calcSpecular(intersection))
-            );
+        List<Intersection> intersections = scene.geometries.calculateIntersections(lightRay, lightDistance);
+        if (intersections == null) return Double3.ONE;
+
+        Double3 ktr = Double3.ONE;
+        for (Intersection shadowIntersection : intersections) {
+            ktr = ktr.product(shadowIntersection.geometry.getMaterial().kt);
+            if (ktr.lowerThan(MIN_CALC_COLOR_K)) {
+                return Double3.ZERO;
+            }
         }
-        return color;
+        return ktr;
     }
-
 
 
     private Double3 calcDiffusive(Intersection intersection) {
@@ -193,7 +172,6 @@ public class SimpleRayTracer extends RayTracerBase {
         return minusVR <= 0 ? Double3.ZERO
                 : intersection.material.ks.scale(Math.pow(minusVR, intersection.material.nsh));
     }
-
 
 
     /**
@@ -220,57 +198,114 @@ public class SimpleRayTracer extends RayTracerBase {
     }
 
     /**
-     * Calculates the global color effect (reflection or refraction) recursively.
+     * Calculates the color at the point of intersection using recursive ray tracing.
+     * This method initializes the recursive calculation by setting the ray direction
+     * and invoking the detailed recursive method with the maximum allowed depth and initial attenuation.
      *
-     * @param ray the secondary ray (reflected or refracted)
-     * @param level the current recursion depth
-     * @param k the current accumulated attenuation
-     * @param kx the transparency/reflection coefficient (kt or kr)
-     * @return the resulting color from the global effect
+     * @param intersection the intersection data including the geometry and hit point
+     * @param ray          the original ray that caused the intersection
+     * @return the calculated color at the intersection point
+     */
+    private Color calcColor(Intersection intersection, Ray ray) {
+        intersection.rayDirection = ray.getDirection();
+        return calcColor(intersection, MAX_CALC_COLOR_LEVEL, INITIAL_K);
+    }
+
+    /**
+     * Calculates the color at the intersection point including ambient, local, and global lighting effects.
+     * Uses recursive ray tracing to add effects like reflection and refraction.
+     *
+     * @param intersection the intersection point
+     * @param level        recursion depth (to limit the number of recursive calls)
+     * @param k            accumulated transparency/reflection attenuation factor
+     * @return the total calculated color at the intersection point
+     */
+    private Color calcColor(Intersection intersection, int level, Double3 k) {
+        if (level == 0 || k.lowerThan(MIN_CALC_COLOR_K) || !preprocessIntersection(intersection, intersection.rayDirection)) {
+            return Color.BLACK;
+        }
+
+        Color ambientAndEmission = scene.ambientLight.getIntensity()
+                .scale(intersection.geometry.getMaterial().ka)
+                .add(intersection.geometry.getEmission());
+
+        Color localEffects = calcColorLocalEffects(intersection);
+        Color globalEffects = calcGlobalEffects(intersection, level, k);
+
+        return ambientAndEmission.add(localEffects).add(globalEffects);
+    }
+
+
+    /**
+     * Calculates the local lighting effects (diffuse and specular) at a given intersection point.
+     * Includes partial shadowing based on transparency (kt) of objects between the point and the light source.
+     *
+     * @param intersection the intersection point to compute lighting for
+     * @return the color result of local lighting effects at the intersection
+     */
+    private Color calcColorLocalEffects(Intersection intersection) {
+        Color color = Color.BLACK; // Do not include emission here to avoid duplication
+
+        for (LightSource lightSource : scene.lights) {
+            if (!setLightSource(intersection, lightSource))
+                continue;
+
+            Double3 ktr = transparency(intersection, lightSource); // Calculate transparency
+            if (ktr.lowerThan(MIN_CALC_COLOR_K))
+                continue;
+
+            Color iL = lightSource.getIntensity(intersection.point).scale(ktr); // Scale by transparency
+            color = color.add(
+                    iL.scale(calcDiffusive(intersection)),
+                    iL.scale(calcSpecular(intersection))
+            );
+        }
+        return color;
+    }
+
+
+    /**
+     * Calculates the global lighting effects (reflection and refraction)
+     * by tracing secondary rays recursively and combining their color.
+     *
+     * @param intersection the point of intersection
+     * @param level        the current recursion depth
+     * @param k            the current accumulated attenuation factor
+     * @return the combined color from global effects
+     */
+    private Color calcGlobalEffects(Intersection intersection, int level, Double3 k) {
+        Vector normal = intersection.normalBeforeHit;
+        Ray reflectedRay = constructReflectedRay(intersection);
+        Ray refractedRay = constructRefractedRay(intersection);
+
+        Material material = intersection.geometry.getMaterial();
+
+        Color reflectedColor = calcGlobalEffect(reflectedRay, level, k, material.kr);
+        Color refractedColor = calcGlobalEffect(refractedRay, level, k, material.kt);
+
+        return reflectedColor.add(refractedColor);
+    }
+
+    /**
+     * Calculates the global effect (reflection or refraction) by tracing a secondary ray.
+     *
+     * @param ray   the secondary ray (reflected or refracted)
+     * @param level recursion level
+     * @param k     accumulated attenuation so far
+     * @param kx    the transparency/reflection coefficient of the geometry
+     * @return the color contribution from the global effect
      */
     private Color calcGlobalEffect(Ray ray, int level, Double3 k, Double3 kx) {
         Intersection intersection = findClosestIntersection(ray);
         if (intersection == null) {
             return scene.background;
         }
+
+        // Ensure the ray direction is recorded for this intersection
+        intersection.rayDirection = ray.getDirection();
+
         return calcColor(intersection, level - 1, k.product(kx)).scale(kx);
     }
-
-    /**
-     * Calculates the combined global lighting effects at the intersection point,
-     * by recursively tracing reflection and refraction rays.
-     *
-     * @param intersection the intersection point
-     * @param level current recursion depth
-     * @param k accumulated transparency/reflection factor
-     * @return the total color contribution from global effects
-     */
-    private Color calcGlobalEffects(Intersection intersection, int level, Double3 k) {
-        Color color = Color.BLACK;
-        Vector normal = intersection.normalBeforeHit;
-        Point point = intersection.point;
-
-        // Reflection
-        Double3 kR = intersection.material.kr;
-        if (!kR.equals(Double3.ZERO)) {
-            Vector rDir = intersection.rayDirection
-                    .subtract(normal.scale(2 * intersection.rayNormalDotProduct));
-            Ray reflectedRay = new Ray(point, rDir, normal);
-            color = color.add(calcGlobalEffect(reflectedRay, level, k, kR));
-        }
-
-        // Refraction
-        Double3 kT = intersection.material.kt;
-        if (!kT.equals(Double3.ZERO)) {
-            Ray refractedRay = new Ray(point, intersection.rayDirection, normal);
-            color = color.add(calcGlobalEffect(refractedRay, level, k, kT));
-        }
-
-        return color;
-    }
-
-
-
 
 
 }
