@@ -232,7 +232,7 @@ public class SimpleRayTracer extends RayTracerBase {
         Color localEffects = calcColorLocalEffects(intersection);
         Color globalEffects = calcGlobalEffects(intersection, level, k);
 
-        return ambientAndEmission.add(localEffects).add(globalEffects);
+        return ambientAndEmission.add(localEffects).add(globalEffects.scale(0.3));
     }
 
 
@@ -304,7 +304,7 @@ public class SimpleRayTracer extends RayTracerBase {
         // Ensure the ray direction is recorded for this intersection
         intersection.rayDirection = ray.getDirection();
 
-        return calcColor(intersection, level - 1, k.product(kx)).scale(kx);
+        return calcColor(intersection, level - 1, k.product(kx));
     }
 
 

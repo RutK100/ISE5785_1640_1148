@@ -1,10 +1,13 @@
 package primitives;
 
 public class Material {
-   public Double3 ka=Double3.ONE;
+   public Double3 ka=new Double3(0.05);
    public Double3 kd =Double3.ZERO;
    public Double3 ks= Double3.ZERO;
-   public Double3 kt = Double3.ZERO;
+    // public Double3 kd = new Double3(0.5);
+    //public Double3 ks = new Double3(0.5);
+
+    public Double3 kt = Double3.ZERO;
    public Double3 kr = Double3.ZERO;
 
     public int nsh=0;

@@ -57,11 +57,12 @@ public class Color {
     * @return java.awt.Color object based on this Color RGB components
     */
    public java.awt.Color getColor() {
-      int ir = (int) rgb.d1();
-      int ig = (int) rgb.d2();
-      int ib = (int) rgb.d3();
-      return new java.awt.Color(ir > 255 ? 255 : ir, ig > 255 ? 255 : ig, ib > 255 ? 255 : ib);
+      int ir = (int) Math.max(0, Math.min(255, rgb.d1()));
+      int ig = (int) Math.max(0, Math.min(255, rgb.d2()));
+      int ib = (int) Math.max(0, Math.min(255, rgb.d3()));
+      return new java.awt.Color(ir, ig, ib);
    }
+
 
    /**
     * Operation of adding this and one or more other colors (by component)
