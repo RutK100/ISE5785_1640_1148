@@ -12,16 +12,6 @@ public class minip1 {
 
     private static Scene scene = new Scene("Minip1");
 
-    private static final Camera camera = Camera.getBuilder()
-            .setLocation(new Point(0, 0, 1000))
-            .setDirection(new Vector(0, 0, -1), new Vector(0, -1, 0))
-            .setVpDistance(1000)
-            .setVpSize(200, 200)
-            .setResolution(600, 600) // REQUIRED to initialize ImageWriter
-            .setRayTracer(scene, RayTracerType.SIMPLE)
-            .build();
-
-
     @Test
     void depthOfField_ThreeBalloons() {
         scene = new Scene("DOF - Three Balloons")
@@ -59,8 +49,8 @@ public class minip1 {
                 .setVpSize(300, 300)
                 .setResolution(600, 600)
                 .setRayTracer(scene, RayTracerType.SIMPLE)
-                .setApertureSize(10)      // עומק שדה מודגש
-                .setFocalDistance(1300)   // פוקוס על הבלון הירוק
+                .setApertureSize(45)      // עומק שדה מודגש
+                .setFocalDistance(1100)   // פוקוס על הבלון הירוק
                 .setNumOfRays(150)
                 .build()
                 .renderImage()
@@ -246,27 +236,25 @@ public class minip1 {
     }
 
     private void addPetalsAround2(Point center, double z) {
-        double radius = 78;
+        double radius = 84;
         Color[] greens = {
                 new Color(0, 255, 0),
                 new Color(50, 205, 50),
                 new Color(34, 139, 34),
                 new Color(144, 238, 144)
         };
-        for (int i = 0; i < 6; i++) {
-            double angle = Math.toRadians(i * 60);
+        for (int i = 0; i < 8; i++) {
+            double angle = Math.toRadians(i * 45); // 360 / 8 = 45 מעלות בין עלה לעלה
             double dx = Math.cos(angle) * radius;
             double dy = Math.sin(angle) * radius;
             scene.geometries.add(
-                    new Sphere(22, new Point(center.getd1() + dx, center.getd2() + dy, z))
+                    new Sphere(21, new Point(center.getd1() + dx, center.getd2() + dy, z))
                             .setEmission(greens[i % greens.length])
                             .setMaterial(new Material().setKd(0.4).setKs(0.4).setNsh(50))
             );
         }
     }
 
-
-
-
-
 }
+
+
