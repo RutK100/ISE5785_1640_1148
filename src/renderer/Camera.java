@@ -10,6 +10,9 @@ import renderer.ImageWriter; // הוספנו את ImageWriter
 import renderer.RayTracerBase; // הוספנו את RayTracerBase
 import scene.Scene;
 
+import java.util.LinkedList;
+import java.util.List;
+
 /**
  * Camera class represents a simple camera in 3D space
  */
@@ -21,15 +24,15 @@ public class Camera implements Cloneable {
     private double width = 0;
     private double height = 0;
     private double distance = 0;
-    private ImageWriter imageWriter; // שדה עבור ImageWriter
-    private RayTracerBase rayTracer; // שדה עבור RayTracerBase
+    protected ImageWriter imageWriter; // שדה עבור ImageWriter
+    protected RayTracerBase rayTracer; // שדה עבור RayTracerBase
     private int nX; // רזולוציית התמונה
     private int nY; // רזולוציית התמונה
 
     /**
      * Private default constructor
      */
-    private Camera() {
+    protected Camera() {
         p0 = null;
         vTo = null;
         vUp = null;
@@ -67,7 +70,7 @@ public class Camera implements Cloneable {
 
         // calculate "size" of each pixel -
         double Ry = (double) height / nY;
-        double Rx = (double) width / nY;
+        double Rx = (double) width / nX;
 
         Point Pij = Pc;
 
@@ -212,17 +215,18 @@ public class Camera implements Cloneable {
      * @return the Camera object for method chaining.
      */
     public Camera renderImage() {
-        // Loop through each pixel in the image
         for (int i = 0; i < nY; i++) {
             for (int j = 0; j < nX; j++) {
-                // Call castRay to calculate the color and update the pixel
-                castRay(j, i);
+                if (this instanceof CameraWithDOF) {
+                    ((CameraWithDOF) this).castRayDOF(nX, nY, j, i);
+                } else {
+                    castRay(j, i);
+                }
             }
         }
-
-        // Return the Camera object for chaining
         return this;
     }
+
 
     /**
      * Draws a grid on the image.
@@ -293,6 +297,22 @@ public class Camera implements Cloneable {
     public static Builder getBuilder() {
         return new Builder();
     }
+    protected void setP0(Point p0) {
+        this.p0 = p0;
+    }
+    protected void castRayDOF(int j, int i) {
+        List<Ray> rays = constructRays(nX, nY, j, i);
+        Color color = rayTracer.traceRay(rays);
+        imageWriter.writePixel(j, i, color);
+    }
+
+    private List<Ray> constructRays(int nX, int nY, int j, int i) {
+        List<Ray> rays = new LinkedList<>();
+        rays.add(constructRay(nX, nY, j, i));
+        return rays;
+    }
+
+
 
     // Builder class for Camera------------------------------------------------------------------
     public static class Builder {
@@ -385,5 +405,6 @@ public class Camera implements Cloneable {
             }
             return (Camera) camera.clone();
         }
+
     }
 }
