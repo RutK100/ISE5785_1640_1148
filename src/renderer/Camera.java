@@ -396,9 +396,7 @@ public class Camera implements Cloneable {
                     throw new java.util.MissingResourceException("Missing direction vectors", "Camera", "vTo/vUp");
                 }
 
-                if (camera.vRight == null) {
                     camera.vRight = camera.vTo.crossProduct(camera.vUp).normalize();
-                }
             }
             if (camera.width == 0 || camera.height == 0 || camera.distance == 0) {
                 throw new java.util.MissingResourceException("Missing view plane size or distance", "Camera", "width/height/distance");
