@@ -111,7 +111,8 @@ public class minip1_DOFless {
     @Test
     void no_DOF_Flowers() {
         scene = new Scene("Flowers No DOF")
-                .setBackground(new Color(34, 139, 34)) // forest green - like grass
+               // .setBackground(new Color(34, 139, 34)) // forest green - like grass
+                .setBackground (new Color(60, 60, 60))
                 .setAmbientLight(new AmbientLight(new Color(10, 10, 10)));
 
         scene.geometries.add(
@@ -151,7 +152,7 @@ public class minip1_DOFless {
                         new Color(1000, 500, 500)).setKl(0.00001).setKq(0.000005));
         scene.lights.add(
                 new SpotLight(
-                        new Vector(0, 0, 1), // האור פונה לתוך הסצנה
+                        new Vector(0, 0, 1),
                         new Point(0, -50, -1600), // אור נמוך שנמצא \"על הדשא\"
                         new Color(255, 255, 230)  // אור רך ובהיר
                 ).setKl(0.0001).setKq(0.00002)
@@ -162,7 +163,7 @@ public class minip1_DOFless {
                 .setDirection(new Vector(0, 0, -1), new Vector(0, 1, 0))
                 .setVpDistance(500)
                 .setVpSize(300, 300)
-                .setResolution(2500, 2500)
+                .setResolution(1500, 1500)
                 .setRayTracer(scene, RayTracerType.SIMPLE)
                 .build();
 

@@ -43,9 +43,9 @@ public abstract class RayTracerBase {
     public Color traceRay(List<Ray> rays) {
         Color sum = Color.BLACK;
         for (Ray ray : rays) {
-            sum = sum.add(traceRay(ray)); // שימוש בפונקציה הקיימת
+            sum = sum.add(traceRay(ray));
         }
-        return sum.reduce(rays.size()); // ממוצע
+        return sum.reduce(rays.size()); // average
     }
 
 

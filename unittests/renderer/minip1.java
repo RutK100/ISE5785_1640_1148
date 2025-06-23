@@ -132,7 +132,8 @@ public class minip1 {
     void depthOfField_YellowFlowers() {
         // Create a scene with soft background and ambient light
         scene = new Scene("DOF - Flowers")
-                .setBackground(new Color(34, 139, 34))
+                //.setBackground(new Color(34, 139, 34))
+                .setBackground (new Color(60, 60, 60))
                 .setAmbientLight(new AmbientLight(new Color(10, 10, 10)));
         scene.geometries.add(
                 // Three yellow spheres at different depths
@@ -169,11 +170,11 @@ public class minip1 {
                 .setDirection(new Vector(0, 0, -1), new Vector(0, 1, 0))
                 .setVpDistance(500)
                 .setVpSize(300, 300)
-                .setResolution(2500, 2500)
+                .setResolution(2300, 2300)
                 .setRayTracer(scene, RayTracerType.SIMPLE)
                 .setApertureSize(35)
                 .setFocalDistance(1200)
-                .setNumOfRays(300)
+                .setNumOfRays(250)
                 .build();
 
         camera.renderImageDOF();

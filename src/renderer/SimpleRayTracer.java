@@ -90,7 +90,14 @@ public class SimpleRayTracer extends RayTracerBase {
 
         return closest;
     }
-
+    /**
+     * Preprocesses an intersection by calculating the surface normal and the dot product
+     * between the ray direction and the normal at the intersection point.
+     *
+     * @param intersection The intersection object to update.
+     * @param direction    The direction of the incoming ray.
+     * @return true if the dot product is not zero (i.e., ray is not perpendicular to the surface), false otherwise.
+     */
     private boolean preprocessIntersection(Intersection intersection, Vector direction) {
         intersection.rayDirection = direction;
         intersection.normalBeforeHit = intersection.geometry.getNormal(intersection.point);
@@ -98,6 +105,14 @@ public class SimpleRayTracer extends RayTracerBase {
         return (intersection.rayNormalDotProduct != 0);
     }
 
+    /**
+     * Sets light source properties at the intersection point, including the direction
+     * of light and the dot product between light direction and surface normal.
+     *
+     * @param intersection The intersection object to update.
+     * @param lightSource  The light source affecting this intersection.
+     * @return true if the light direction and ray direction are on the same side of the surface, false otherwise.
+     */
     private boolean setLightSource(Intersection intersection, LightSource lightSource) {
         intersection.lightSource = lightSource;
         intersection.lightDirection = lightSource.getL(intersection.point);
@@ -132,7 +147,15 @@ public class SimpleRayTracer extends RayTracerBase {
         }
         return true;
     }
-
+    /**
+     * Calculates the transparency factor (ktr) from a light source to an intersection point.
+     * This method checks if there are any geometries between the light source and the point,
+     * and accumulates how much light is blocked (shadowing with transparency).
+     *
+     * @param intersection The intersection point to check transparency for.
+     * @param light        The light source illuminating the point.
+     * @return A Double3 representing the transparency factor (1 = fully transparent, 0 = fully blocked).
+     */
     private Double3 transparency(Intersection intersection, LightSource light) {
         Vector l = light.getL(intersection.point);
         Vector lightDirection = l.scale(-1);
@@ -212,7 +235,14 @@ public class SimpleRayTracer extends RayTracerBase {
 
         return ambientAndEmission.add(localEffects).add(globalEffects.scale(0.3));
     }
-
+    /**
+     * Calculates the local color effects at a given intersection point.
+     * This includes the diffuse and specular lighting from all light sources,
+     * while also considering transparency (partial shadows).
+     *
+     * @param intersection The intersection point on a geometry.
+     * @return The resulting color from local lighting effects at the point.
+     */
     private Color calcColorLocalEffects(Intersection intersection) {
         Color color = Color.BLACK;
 
@@ -232,7 +262,15 @@ public class SimpleRayTracer extends RayTracerBase {
         }
         return color;
     }
-
+    /**
+     * Calculates the global lighting effects at a given intersection point.
+     * This includes reflection and refraction (mirror and transparent effects).
+     *
+     * @param intersection The point where a ray hit a geometry.
+     * @param level        The current recursion depth (limits how far reflections/refractions go).
+     * @param k            The accumulated attenuation factor (light reduction from previous steps).
+     * @return The resulting color from reflection and refraction at the point.
+     */
     private Color calcGlobalEffects(Intersection intersection, int level, Double3 k) {
         Vector normal = intersection.normalBeforeHit;
         Ray reflectedRay = constructReflectedRay(intersection);
