@@ -1,4 +1,4 @@
-package renderer;
+package renderer.MP2;
 
 import geometries.Sphere;
 import geometries.Plane;
@@ -8,97 +8,123 @@ import lighting.AmbientLight;
 import lighting.SpotLight;
 import org.junit.jupiter.api.Test;
 import primitives.*;
+import renderer.Camera;
+import renderer.RayTracerType;
 import scene.Scene;
 
-class mp2 {
-    private static Scene scene = new Scene("Flowers in Vase");
+/**
+ * Test class for rendering a beautiful scene of flowers in a vase
+ */
+class preMP2_X_DOF {
+    private static Scene scene = new Scene("Flowers");
 
+    /**
+     * Main test method that creates and renders a complete scene with flowers in a vase
+     */
     @Test
     void flowersInVase() {
-        scene = new Scene("Beautiful Flowers in Vase")
-                //.setBackground(new Color(220, 215, 205)) // רקע בז' חם וביתי
-                .setAmbientLight(new AmbientLight(new Color(60, 55, 50))); // אור סביבה חם יותר
+        scene = new Scene("MP1")
+                .setAmbientLight(new AmbientLight(new Color(60, 55, 50))); // Warm ambient light
 
-        // שולחן ואגרטל
+        // Create scene components
         createWallBackgroundWithLilacTriangles();
         createTable();
         createNarrowTurquoiseVase();
 
-        // פרחים בגבהים שונים ומיקומים טובים יותר
-        //createRealisticFlower(new Point(-30, 85, -180), 0);   // פרח שמאלי גבוה
-        createRealisticFlower(new Point(50, 75, -170), 1);    // פרח ימני
-        createRealisticFlower(new Point(0, 95, -160), 2);     // פרח מרכזי הכי גבוה
-        createRealisticFlower(new Point(-15, 70, -190), 3);   // פרח שמאלי נמוך
-        createRealisticFlower(new Point(20, 80, -185), 4);    // פרח ימני-מרכז
-        createRealisticFlower(new Point(-50, 70, -175), 5);   // פרח נוסף שמאלי קיצוני
-        //createRealisticFlower(new Point(50, 90, -165), 6);    // פרח נוסף ימני גבוה
+        // Create flowers at different heights and positions - moved down and behind the vase
+        createRealisticFlower(new Point(50, 65, -175), 1);    // Right flower - moved down and behind
+        createRealisticFlower(new Point(0, 85, -165), 2);     // Central highest flower - moved down and behind
+        createRealisticFlower(new Point(-15, 60, -195), 3);   // Left low flower - moved down and behind
+        createRealisticFlower(new Point(20, 70, -190), 4);    // Right-center flower - moved down and behind
+        createRealisticFlower(new Point(-50, 60, -180), 5);   // Additional left extreme flower - moved down and behind
 
 
-        // תאורה מעודנת יותר - פחות חזקה
+        // Gentle lighting - less intense
         scene.lights.add(
                 new SpotLight(
-                        new Vector(-0.5, -1, -1),
-                        new Point(100, 150, 200),
-                        new Color(200, 180, 150)  // אור חם אבל פחות חזק
-                ).setKl(0.0001).setKq(0.00001) // פחות אינטנסיבי
+                        new Vector(0, -1, 0),  // Directly from top to bottom
+                        new Point(0, 250, -200),  // Right above the vase (X=0, Z=-200 like the vase)
+                        new Color(180, 170, 160)  // Gentle warm light
+                ).setKl(0.0002).setKq(0.00002) // Very gentle
         );
 
         scene.lights.add(
                 new SpotLight(
                         new Vector(0.8, -0.8, -1),
                         new Point(-80, 100, 150),
-                        new Color(150, 160, 180)  // אור קריר עדין ופחות חזק
-                ).setKl(0.00015).setKq(0.000015) // פחות אינטנסיבי
+                        new Color(150, 160, 180)  // Gentle cool light and less strong
+                ).setKl(0.00015).setKq(0.000015) // Less intensive
         );
 
         Camera camera = Camera.getBuilder()
-                .setLocation(new Point(0, 30, 400))  // זווית קצת מלמעלה
-                .setDirection(new Vector(0, 0, -1), new Vector(0, 1, 0))  // וקטורים אורתוגונליים
+                .setLocation(new Point(0, 30, 400))  // Angle slightly from above
+                .setDirection(new Vector(0, 0, -1), new Vector(0, 1, 0))  // Orthogonal vectors
                 .setVpDistance(500)
                 .setVpSize(250, 250)
-                .setResolution(200, 200)  // רזולוציה גבוהה יותר
+                .setResolution(500, 500)  // Higher resolution
                 .setRayTracer(scene, RayTracerType.SIMPLE)
                 .build();
 
         camera.renderImage();
-        camera.writeToImage("flowers_in_vase");
+        camera.writeToImage("MP1");
     }
 
+    /**
+     * Creates a brown wooden table surface using a plane geometry
+     */
     private void createTable() {
         scene.geometries.add(
                 new Plane(
                         new Point(0, -60, -200),
                         new Vector(0, 1, 0)
-                ).setEmission(new Color(139, 90, 43))
-                        .setMaterial(new Material().setKd(0.9).setKs(0.2).setNsh(30))
+                ).setEmission(new Color(139, 90, 43))  // Brown color
+                        .setMaterial(new Material()
+                                .setKd(0.7)   // Slight reduction in diffusion (was 0.9)
+                                .setKs(0.7)   // Increase shine (was 0.2)
+                                .setNsh(60))  // Increase shine sharpness (was 30)
         );
     }
 
+    /**
+     * Creates a narrow turquoise vase using multiple spheres stacked vertically
+     */
     private void createNarrowTurquoiseVase() {
+        // Bottom sphere - base of the vase
         scene.geometries.add(
                 new Sphere(25, new Point(0, -45, -200))
                         .setEmission(new Color(64, 224, 208))
                         .setMaterial(new Material().setKd(0.7).setKs(0.4).setNsh(80))
         );
+        // Second sphere
         scene.geometries.add(
                 new Sphere(20, new Point(0, -10, -200))
                         .setEmission(new Color(72, 209, 204))
                         .setMaterial(new Material().setKd(0.6).setKs(0.5).setNsh(90))
         );
+        // Third sphere
         scene.geometries.add(
                 new Sphere(16, new Point(0, 20, -200))
                         .setEmission(new Color(95, 158, 160))
                         .setMaterial(new Material().setKd(0.5).setKs(0.6).setNsh(100))
         );
+        // Top sphere - vase opening (moved down)
         scene.geometries.add(
-                new Sphere(12, new Point(0, 40, -200))
+                new Sphere(12, new Point(0, 20, -199))  // Changed from 40 to 20
                         .setEmission(new Color(175, 238, 238))
                         .setMaterial(new Material().setKd(0.4).setKs(0.7).setNsh(110))
         );
+
     }
 
+    /**
+     * Creates a realistic flower with stem, leaves, and colorful petals
+     * @param center The center point of the flower head
+     * @param index The flower index for color variation
+     */
     private void createRealisticFlower(Point center, int index) {
-        Point stemStart = new Point(center.getd1() * 0.15, 40, center.getd3() + 3);
+        // Calculate stem starting point - stems start from the end of the vase (Y=32, behind it)
+        Point stemStart = new Point(center.getd1() * 0.15, 32, center.getd3() - 5); // Updated
+
         Vector stemVector = center.subtract(stemStart);
         double stemLength = stemVector.length();
 
@@ -109,6 +135,7 @@ class mp2 {
 
         Vector stemDirection = stemVector.normalize();
         Ray stemAxis = new Ray(stemDirection, stemStart);
+
         scene.geometries.add(
                 new Cylinder(stemLength, 1.5, stemAxis)
                         .setEmission(new Color(34, 139, 34))
@@ -119,6 +146,8 @@ class mp2 {
             createLeavesOnStem(stemStart, center, index);
         }
 
+
+        // Array of flower center colors
         Color[] flowerColors = {
                 new Color(255, 220, 50),
                 new Color(255, 255, 100),
@@ -127,23 +156,25 @@ class mp2 {
                 new Color(255, 180, 60)
         };
 
+        // Create flower center
         scene.geometries.add(
                 new Sphere(6, center)
                         .setEmission(flowerColors[index % flowerColors.length])
                         .setMaterial(new Material().setKd(0.5).setKs(0.6).setNsh(100))
         );
 
+        // Array of petal color sets for different flowers
         Color[][] petalColors = {
                 {new Color(255, 192, 203), new Color(255, 182, 193), new Color(255, 160, 180)},
-                {new Color(255, 20, 147), new Color(255, 105, 180), new Color(255, 69, 142)},  // פוקסיה ורוד במקום סגול
-                {new Color(220, 20, 60), new Color(255, 69, 80), new Color(200, 50, 70)},      // גווני אדום במקום לבן
+                {new Color(255, 20, 147), new Color(255, 105, 180), new Color(255, 69, 142)},  // Fuchsia pink instead of purple
+                {new Color(220, 20, 60), new Color(255, 69, 80), new Color(200, 50, 70)},      // Red shades instead of white
                 {new Color(255, 180, 120), new Color(255, 200, 140), new Color(255, 160, 100)},
                 {new Color(255, 130, 170), new Color(255, 150, 190), new Color(255, 110, 150)}
-
         };
 
         Color[] colors = petalColors[index % petalColors.length];
 
+        // Create outer ring of petals
         for (int i = 0; i < 8; i++) {
             double angle = Math.toRadians(i * 45);
             double radius = 10;
@@ -160,6 +191,7 @@ class mp2 {
             );
         }
 
+        // Create inner ring of smaller petals
         for (int i = 0; i < 6; i++) {
             double angle = Math.toRadians(i * 60 + 30);
             double radius = 7;
@@ -177,6 +209,12 @@ class mp2 {
         }
     }
 
+    /**
+     * Creates leaves along the flower stem
+     * @param stemStart Starting point of the stem
+     * @param flowerCenter Center point of the flower
+     * @param index Flower index for variation
+     */
     private void createLeavesOnStem(Point stemStart, Point flowerCenter, int index) {
         Vector stemVector = flowerCenter.subtract(stemStart);
         double stemLength = stemVector.length();
@@ -189,18 +227,20 @@ class mp2 {
         Vector stemDirection = stemVector.normalize();
         int numLeaves = 2 + (index % 2);
 
+        // Create leaves at different positions along the stem
         for (int i = 0; i < numLeaves; i++) {
             double t = 0.3 + (i * 0.3);
             Point leafBase = stemStart.add(stemDirection.scale(stemLength * t));
 
             Vector leafDirection;
             switch (i % 3) {
-                case 0: leafDirection = new Vector(0.3, 0, 0); break;  // פחות קיצוני
-                case 1: leafDirection = new Vector(-0.3, 0, 0); break; // פחות קיצוני
-                default: leafDirection = new Vector(0, 0, 0.3); break; // פחות קיצוני
+                case 0: leafDirection = new Vector(0.3, 0, 0); break;  // Less extreme
+                case 1: leafDirection = new Vector(-0.3, 0, 0); break; // Less extreme
+                default: leafDirection = new Vector(0, 0, 0.3); break; // Less extreme
             }
 
-            for (int j = 0; j < 4; j++) {
+            // Create leaf segments using small spheres
+            for (int j = 0; j < 6; j++) {
                 double leafT = j / 3.0;
                 double leafSize = 2.5 * Math.sin(Math.PI * leafT);
                 if (leafSize < 0.1) leafSize = 0.1;
@@ -219,44 +259,47 @@ class mp2 {
         }
     }
 
+    /**
+     * Creates a geometric wall background using multiple triangles in lilac colors
+     */
     private void createWallBackgroundWithLilacTriangles() {
         Material wallMat = new Material().setKd(0.9).setKs(0.1).setNsh(10);
 
-        // מערך של 5 צבעים בלבד בגווני סגול-לילך כהים יותר
+        // Array of 5 colors in darker purple-lilac shades
         Color[] lilacColors = {
-                new Color(180, 150, 200), // סגול-לילך כהה
-                new Color(160, 130, 180), // סגול כהה יותר
-                new Color(200, 170, 220), // לילך בינוני
-                new Color(170, 140, 190), // סגול-לילך עמוק
-                new Color(190, 160, 210)  // לילך כהה
+                new Color(180, 150, 200), // Dark purple-lilac
+                new Color(160, 130, 180), // Darker purple
+                new Color(200, 170, 220), // Medium lilac
+                new Color(170, 140, 190), // Deep purple-lilac
+                new Color(190, 160, 210)  // Dark lilac
         };
 
-        // יצירת קיר מורכב עם משולשים רבים יותר בסגנון הגיאומטרי
-        double wallZ = -300;  // הזזת הקיר יותר רחוק
-        int wallWidth = 600;  // הרחבת הקיר
-        int wallHeight = 300; // הגבהת הקיר
-        int baseY = -60;      // התחלה מהשולחן
+        // Create complex wall with many triangles in geometric style
+        double wallZ = -300;  // Move wall further back
+        int wallWidth = 600;  // Widen the wall
+        int wallHeight = 300; // Raise the wall
+        int baseY = -60;      // Start from table level
 
-        // נקודות הקיר הראשיות
+        // Main wall corner points
         Point topLeft = new Point(-wallWidth/2, baseY + wallHeight, wallZ);
         Point topRight = new Point(wallWidth/2, baseY + wallHeight, wallZ);
         Point bottomLeft = new Point(-wallWidth/2, baseY, wallZ);
         Point bottomRight = new Point(wallWidth/2, baseY, wallZ);
 
-        // נקודות אמצע לחלוקה למשולשים
+        // Middle points for triangle division
         Point topMiddle = new Point(0, baseY + wallHeight, wallZ);
         Point middleMiddle = new Point(0, baseY + wallHeight/2, wallZ);
         Point bottomMiddle = new Point(0, baseY, wallZ);
         Point leftMiddle = new Point(-wallWidth/2, baseY + wallHeight/2, wallZ);
         Point rightMiddle = new Point(wallWidth/2, baseY + wallHeight/2, wallZ);
 
-        // נקודות נוספות לעיצוב מורכב - כמו במקור
+        // Additional points for complex design - like in original
         Point quarterLeft = new Point(-wallWidth/4, baseY + wallHeight*0.75, wallZ);
         Point quarterRight = new Point(wallWidth/4, baseY + wallHeight*0.75, wallZ);
         Point quarterLeftLow = new Point(-wallWidth/4, baseY + wallHeight*0.25, wallZ);
         Point quarterRightLow = new Point(wallWidth/4, baseY + wallHeight*0.25, wallZ);
 
-        // נקודות נוספות חדשות - לא יותר מידי!
+        // New additional points - not too many!
         Point leftTop = new Point(-wallWidth/6, baseY + wallHeight*0.85, wallZ);
         Point rightTop = new Point(wallWidth/6, baseY + wallHeight*0.85, wallZ);
         Point leftBottom = new Point(-wallWidth/6, baseY + wallHeight*0.15, wallZ);
@@ -264,7 +307,7 @@ class mp2 {
 
         int colorIndex = 0;
 
-        // המשולשים המקוריים - בדיוק כמו שהיה
+        // Original triangles - exactly as they were
         scene.geometries.add(
                 new Triangle(topLeft, topMiddle, leftMiddle)
                         .setEmission(lilacColors[colorIndex++ % lilacColors.length])
@@ -337,8 +380,8 @@ class mp2 {
                         .setMaterial(wallMat)
         );
 
-        // רק כמה משולשים נוספים - לא יותר מידי!
-        // משולשים בחלק העליון
+        // Only a few additional triangles - not too many!
+        // Triangles in upper section
         scene.geometries.add(
                 new Triangle(quarterLeft, leftTop, topMiddle)
                         .setEmission(lilacColors[colorIndex++ % lilacColors.length])
@@ -351,7 +394,7 @@ class mp2 {
                         .setMaterial(wallMat)
         );
 
-        // משולשים בחלק התחתון
+        // Triangles in lower section
         scene.geometries.add(
                 new Triangle(quarterLeftLow, leftBottom, bottomMiddle)
                         .setEmission(lilacColors[colorIndex++ % lilacColors.length])
@@ -364,7 +407,7 @@ class mp2 {
                         .setMaterial(wallMat)
         );
 
-        // משולשים קטנים נוספים באמצע לפרטים
+        // Small additional triangles in middle for details
         scene.geometries.add(
                 new Triangle(leftTop, middleMiddle, leftBottom)
                         .setEmission(lilacColors[colorIndex++ % lilacColors.length])
@@ -377,6 +420,4 @@ class mp2 {
                         .setMaterial(wallMat)
         );
     }
-
-
 }
