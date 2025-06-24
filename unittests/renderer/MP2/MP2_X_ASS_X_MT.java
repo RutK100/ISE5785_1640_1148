@@ -80,11 +80,11 @@ class MP2_X_ASS_X_MT {
                 .setDirection(new Vector(0, 0, -1), new Vector(0, 1, 0))
                 .setVpDistance(500)
                 .setVpSize(250, 250)
-                .setResolution(1000, 1000)
+                .setResolution(800, 800)
                 .setRayTracer(scene, RayTracerType.SIMPLE)
                 .setApertureSize(30)
                 .setFocalDistance(622.2)
-                .setNumOfRays(200)
+                .setNumOfRays(150)
                 .setMultithreading(false, 0) // Enable multithreading with auto thread count
 
                 .build();

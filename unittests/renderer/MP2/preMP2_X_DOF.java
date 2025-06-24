@@ -61,7 +61,7 @@ class preMP2_X_DOF {
                 .setDirection(new Vector(0, 0, -1), new Vector(0, 1, 0))  // Orthogonal vectors
                 .setVpDistance(500)
                 .setVpSize(250, 250)
-                .setResolution(500, 500)  // Higher resolution
+                .setResolution(800, 800)  // Higher resolution
                 .setRayTracer(scene, RayTracerType.SIMPLE)
                 .build();
 
