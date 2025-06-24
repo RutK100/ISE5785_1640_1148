@@ -65,8 +65,8 @@ class preMP2_X_DOF {
                 .setRayTracer(scene, RayTracerType.SIMPLE)
                 .build();
 
-        camera.renderImage();
-        camera.writeToImage("MP1");
+                camera.renderImage();
+         camera.writeToImage("MP1");
     }
 
     /**
@@ -107,12 +107,7 @@ class preMP2_X_DOF {
                         .setEmission(new Color(95, 158, 160))
                         .setMaterial(new Material().setKd(0.5).setKs(0.6).setNsh(100))
         );
-        // Top sphere - vase opening (moved down)
-        scene.geometries.add(
-                new Sphere(12, new Point(0, 20, -199))  // Changed from 40 to 20
-                        .setEmission(new Color(175, 238, 238))
-                        .setMaterial(new Material().setKd(0.4).setKs(0.7).setNsh(110))
-        );
+
 
     }
 

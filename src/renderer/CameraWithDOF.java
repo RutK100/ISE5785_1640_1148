@@ -17,6 +17,13 @@ public class CameraWithDOF extends Camera {
     private double focalDistance = 1000;
     private int numOfRays = 1;
 
+    //new for ass
+    private int assMaxDepth = 0;
+    private boolean assEnabled = false;
+    private double assThreshold = 0.1;
+
+
+
     private static final Random rand = new Random();
 
     /**
