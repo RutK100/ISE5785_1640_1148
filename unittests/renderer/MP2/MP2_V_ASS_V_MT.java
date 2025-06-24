@@ -12,16 +12,21 @@ import renderer.CameraWithDOF;
 import renderer.RayTracerType;
 import scene.Scene;
 
-public class MP2_X_ASS {
+/**
+ * Test class for rendering a scene with flowers in a vase using multithreading,
+ * adaptive super sampling, and depth of field effects.
+ */
+public class MP2_V_ASS_V_MT {
 
     private static Scene scene = new Scene("Flowers");
 
     /**
      * Main test method that creates and renders a complete scene with flowers in a vase
+     * using multithreading for improved performance
      */
     @Test
     void flowersInVase() {
-        scene = new Scene("MP2_X_ASS")
+        scene = new Scene("MP2_V_ASS_V_MT")
                 .setAmbientLight(new AmbientLight(new Color(60, 55, 50))); // Warm ambient light
 
         // Create scene components
@@ -29,68 +34,72 @@ public class MP2_X_ASS {
         createTable();
         createNarrowTurquoiseVase();
 
+        // Add flowers at different distances for DOF effect
         scene.geometries.add(
-                // Front flower - הכי קרוב למצלמה (הכי חד בפוקוס)
-                new Sphere(13, new Point(-40, 70, -180))  // הכי קרוב
+                // Front flower - closest to camera (sharpest focus)
+                new Sphere(13, new Point(-40, 70, -180))
                         .setEmission(new Color(255, 255, 100))
                         .setMaterial(new Material().setKd(0.5).setKs(0.5).setNsh(100)),
 
-                // Middle flower - במרחק בינוני
-                new Sphere(13, new Point(10, 80, -220))     // במרכז הפוקוס
+                // Middle flower - medium distance
+                new Sphere(13, new Point(10, 80, -220))
                         .setEmission(new Color(255, 255, 100))
                         .setMaterial(new Material().setKd(0.5).setKs(0.5).setNsh(100)),
 
-                // Back flower - הכי רחוק (יהיה מטושטש)
-                new Sphere(13, new Point(60, 65, -280))  // הכי רחוק
+                // Back flower - farthest (will be blurred)
+                new Sphere(13, new Point(60, 65, -280))
                         .setEmission(new Color(255, 255, 100))
                         .setMaterial(new Material().setKd(0.5).setKs(0.5).setNsh(100))
         );
-        // יצירת גבעולים ועלים לכל פרח
-        createRealisticFlower(new Point(-40, 70, -180), 1);  // פרח קדמי
-        createRealisticFlower(new Point(10, 80, -220), 2);   // פרח אמצעי
-        createRealisticFlower(new Point(60, 65, -280), 3);   // פרח אחורי
 
-// עדכן גם את הפרחים הוורודים:
-        addSmallerPetalsAround_Flowers(new Point(-40, 70, -180), -180);  // קרוב
-        addSmallerPetalsAround_Flowers(new Point(10, 80, -220), -220);   // בינוני
-        addSmallerPetalsAround_Flowers(new Point(60, 65, -280), -280);   // רחוק
+        // Create stems and leaves for each flower
+        createRealisticFlower(new Point(-40, 70, -180), 1);  // Front flower
+        createRealisticFlower(new Point(10, 80, -220), 2);   // Middle flower
+        createRealisticFlower(new Point(60, 65, -280), 3);   // Back flower
 
+        // Add smaller petals around flowers
+        addSmallerPetalsAround_Flowers(new Point(-40, 70, -180), -180);  // Close
+        addSmallerPetalsAround_Flowers(new Point(10, 80, -220), -220);   // Medium
+        addSmallerPetalsAround_Flowers(new Point(60, 65, -280), -280);   // Far
 
-        // Gentle lighting - less intense
+        // Gentle lighting setup
         scene.lights.add(
                 new SpotLight(
                         new Vector(0, -1, 0),  // Directly from top to bottom
-                        new Point(0, 250, -200),  // Right above the vase (X=0, Z=-200 like the vase)
+                        new Point(0, 250, -200),  // Right above the vase
                         new Color(180, 170, 160)  // Gentle warm light
-                ).setKl(0.0002).setKq(0.00002) // Very gentle
+                ).setKl(0.0002).setKq(0.00002) // Very gentle attenuation
         );
 
         scene.lights.add(
                 new SpotLight(
                         new Vector(0.8, -0.8, -1),
                         new Point(-80, 100, 150),
-                        new Color(150, 160, 180)  // Gentle cool light and less strong
+                        new Color(150, 160, 180)  // Gentle cool light
                 ).setKl(0.00015).setKq(0.000015) // Less intensive
         );
-// Create a camera with Depth of Field (DOF) effect
+
+        // Create camera with Depth of Field (DOF) effect and multithreading
         CameraWithDOF camera2 = new CameraWithDOF.Builder()
                 .setLocation(new Point(0, 30, 400))
                 .setDirection(new Vector(0, 0, -1), new Vector(0, 1, 0))
                 .setVpDistance(500)
                 .setVpSize(250, 250)
-                .setResolution(400, 400)
+                .setResolution(1000, 1000)
                 .setRayTracer(scene, RayTracerType.SIMPLE)
-                .setApertureSize(37)
+                .setApertureSize(35)
                 .setFocalDistance(622.2)
-                .setNumOfRays(100)
+                .setNumOfRays(200)
+                .setMultithreading(true, 0) // Enable multithreading with auto thread count
                 .build();
+
+        // Enable adaptive super sampling
+        camera2.setAdaptiveSuperSampling(true).setAdaptiveDepth(4);
+
+        // Render the image using multithreading
         camera2.renderImageDOF();
-        camera2.writeToImage("MP2_X_ASS");
-
-
-
+        camera2.writeToImage("MP2_V_ASS_V_MT");
     }
-
 
     /**
      * Creates a brown wooden table surface using a plane geometry
@@ -102,9 +111,9 @@ public class MP2_X_ASS {
                         new Vector(0, 1, 0)
                 ).setEmission(new Color(139, 90, 43))  // Brown color
                         .setMaterial(new Material()
-                                .setKd(0.7)   // Slight reduction in diffusion (was 0.9)
-                                .setKs(0.7)   // Increase shine (was 0.2)
-                                .setNsh(60))  // Increase shine sharpness (was 30)
+                                .setKd(0.7)   // Slight reduction in diffusion
+                                .setKs(0.7)   // Increase shine
+                                .setNsh(60))  // Increase shine sharpness
         );
     }
 
@@ -130,10 +139,7 @@ public class MP2_X_ASS {
                         .setEmission(new Color(95, 158, 160))
                         .setMaterial(new Material().setKd(0.5).setKs(0.6).setNsh(100))
         );
-
-
     }
-
 
     /**
      * Creates leaves along the flower stem
@@ -163,13 +169,13 @@ public class MP2_X_ASS {
             switch (i % 3) {
                 case 0:
                     leafDirection = new Vector(0.3, 0, 0);
-                    break;  // Less extreme
+                    break;
                 case 1:
                     leafDirection = new Vector(-0.3, 0, 0);
-                    break; // Less extreme
+                    break;
                 default:
                     leafDirection = new Vector(0, 0, 0.3);
-                    break; // Less extreme
+                    break;
             }
 
             // Create leaf segments using small spheres
@@ -192,11 +198,10 @@ public class MP2_X_ASS {
         }
     }
 
-
     /**
      * Creates a geometric wall background using multiple triangles in lilac colors
      */
-    private void createWallBackgroundWithLilacTriangles () {
+    private void createWallBackgroundWithLilacTriangles() {
         Material wallMat = new Material().setKd(0.9).setKs(0.1).setNsh(10);
 
         // Array of 5 colors in darker purple-lilac shades
@@ -227,13 +232,13 @@ public class MP2_X_ASS {
         Point leftMiddle = new Point(-wallWidth / 2, baseY + wallHeight / 2, wallZ);
         Point rightMiddle = new Point(wallWidth / 2, baseY + wallHeight / 2, wallZ);
 
-        // Additional points for complex design - like in original
+        // Additional points for complex design
         Point quarterLeft = new Point(-wallWidth / 4, baseY + wallHeight * 0.75, wallZ);
         Point quarterRight = new Point(wallWidth / 4, baseY + wallHeight * 0.75, wallZ);
         Point quarterLeftLow = new Point(-wallWidth / 4, baseY + wallHeight * 0.25, wallZ);
         Point quarterRightLow = new Point(wallWidth / 4, baseY + wallHeight * 0.25, wallZ);
 
-        // New additional points - not too many!
+        // Additional detail points
         Point leftTop = new Point(-wallWidth / 6, baseY + wallHeight * 0.85, wallZ);
         Point rightTop = new Point(wallWidth / 6, baseY + wallHeight * 0.85, wallZ);
         Point leftBottom = new Point(-wallWidth / 6, baseY + wallHeight * 0.15, wallZ);
@@ -241,7 +246,7 @@ public class MP2_X_ASS {
 
         int colorIndex = 0;
 
-        // Original triangles - exactly as they were
+        // Main triangular divisions
         scene.geometries.add(
                 new Triangle(topLeft, topMiddle, leftMiddle)
                         .setEmission(lilacColors[colorIndex++ % lilacColors.length])
@@ -314,8 +319,7 @@ public class MP2_X_ASS {
                         .setMaterial(wallMat)
         );
 
-        // Only a few additional triangles - not too many!
-        // Triangles in upper section
+        // Additional detail triangles
         scene.geometries.add(
                 new Triangle(quarterLeft, leftTop, topMiddle)
                         .setEmission(lilacColors[colorIndex++ % lilacColors.length])
@@ -328,7 +332,6 @@ public class MP2_X_ASS {
                         .setMaterial(wallMat)
         );
 
-        // Triangles in lower section
         scene.geometries.add(
                 new Triangle(quarterLeftLow, leftBottom, bottomMiddle)
                         .setEmission(lilacColors[colorIndex++ % lilacColors.length])
@@ -341,7 +344,6 @@ public class MP2_X_ASS {
                         .setMaterial(wallMat)
         );
 
-        // Small additional triangles in middle for details
         scene.geometries.add(
                 new Triangle(leftTop, middleMiddle, leftBottom)
                         .setEmission(lilacColors[colorIndex++ % lilacColors.length])
@@ -356,10 +358,13 @@ public class MP2_X_ASS {
     }
 
     /**
-     * Smaller petals to fit the smaller flowers
+     * Adds smaller petals around the flower centers
+     *
+     * @param center The center point of the flower
+     * @param z      The z-coordinate for the petals
      */
-    private void addSmallerPetalsAround_Flowers (Point center,double z){
-        double radius = 25; // קטן יותר מהמקורי (היה 45)
+    private void addSmallerPetalsAround_Flowers(Point center, double z) {
+        double radius = 25; // Smaller radius for petals
         Color[] pinks = {
                 new Color(255, 105, 180),
                 new Color(255, 182, 193),
@@ -371,17 +376,22 @@ public class MP2_X_ASS {
             double dx = Math.cos(angle) * radius;
             double dy = Math.sin(angle) * radius;
             scene.geometries.add(
-                    new Sphere(13, new Point(center.getd1() + dx, center.getd2() + dy, z)) // קטן יותר (היה 20)
+                    new Sphere(13, new Point(center.getd1() + dx, center.getd2() + dy, z))
                             .setEmission(pinks[i % pinks.length])
                             .setMaterial(new Material().setKd(0.4).setKs(0.4).setNsh(50))
             );
         }
     }
 
-
+    /**
+     * Creates a realistic flower with stem and leaves
+     *
+     * @param center The center point of the flower
+     * @param index  The flower index for variation
+     */
     private void createRealisticFlower(Point center, int index) {
-        // Calculate stem starting point - stems start from the end of the vase (Y=32, behind it)
-        Point stemStart = new Point(center.getd1() * 0.15, 32, center.getd3() - 5); // Updated
+        // Calculate stem starting point - stems start from the end of the vase
+        Point stemStart = new Point(center.getd1() * 0.15, 32, center.getd3() - 5);
 
         Vector stemVector = center.subtract(stemStart);
         double stemLength = stemVector.length();
@@ -403,7 +413,5 @@ public class MP2_X_ASS {
         if (index < 3) {
             createLeavesOnStem(stemStart, center, index);
         }
-
     }
-
 }

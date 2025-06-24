@@ -1,8 +1,8 @@
 package renderer.MP2;
 
-import geometries.Cylinder;
-import geometries.Plane;
 import geometries.Sphere;
+import geometries.Plane;
+import geometries.Cylinder;
 import geometries.Triangle;
 import lighting.AmbientLight;
 import lighting.SpotLight;
@@ -12,8 +12,10 @@ import renderer.CameraWithDOF;
 import renderer.RayTracerType;
 import scene.Scene;
 
-public class MP2_V_ASS {
-
+/**
+ * Test class for rendering a beautiful scene of flowers in a vase
+ */
+class MP2_X_ASS_X_MT {
     private static Scene scene = new Scene("Flowers");
 
     /**
@@ -21,7 +23,7 @@ public class MP2_V_ASS {
      */
     @Test
     void flowersInVase() {
-        scene = new Scene("MP2_V_ASS")
+        scene = new Scene("MP2_X_ASS_X_MT")
                 .setAmbientLight(new AmbientLight(new Color(60, 55, 50))); // Warm ambient light
 
         // Create scene components
@@ -78,14 +80,17 @@ public class MP2_V_ASS {
                 .setDirection(new Vector(0, 0, -1), new Vector(0, 1, 0))
                 .setVpDistance(500)
                 .setVpSize(250, 250)
-                .setResolution(400, 400)
+                .setResolution(1000, 1000)
                 .setRayTracer(scene, RayTracerType.SIMPLE)
-                .setApertureSize(37)
+                .setApertureSize(30)
                 .setFocalDistance(622.2)
-                .setNumOfRays(100)
+                .setNumOfRays(200)
+                .setMultithreading(false, 0) // Enable multithreading with auto thread count
+
                 .build();
         camera2.renderImageDOF();
-        camera2.writeToImage("MP2_V_ASS");
+        camera2.writeToImage("MP2_X_ASS_X_MT");
+        camera2.setAdaptiveSuperSampling(false);
 
 
 

@@ -21,13 +21,20 @@ public class Camera implements Cloneable {
     private Vector vTo;
     private Vector vUp;
     private Vector vRight;
-    private double width = 0;
-    private double height = 0;
-    private double distance = 0;
+    protected double width = 0;
+    protected double height = 0;
+    protected double distance = 0;
     protected ImageWriter imageWriter; // שדה עבור ImageWriter
     protected RayTracerBase rayTracer; // שדה עבור RayTracerBase
-    private int nX; // רזולוציית התמונה
-    private int nY; // רזולוציית התמונה
+    protected int nX; // רזולוציית התמונה
+    protected int nY; // רזולוציית התמונה
+    // new for ASS
+    protected boolean isAdaptiveSuperSamplingOn = false;
+    protected int adaptiveDepth = 0; // 0 = off
+
+    //new for MT
+    protected boolean useMultithreading = false;
+    protected int threadsCount = 0; // 0 אומר לבחור אוטומטית לפי המעבד
 
     /**
      * Private default constructor
@@ -158,7 +165,7 @@ public class Camera implements Cloneable {
      *
      * @param nX number of pixels in width
      * @param nY number of pixels in height
-     * @return null
+     * @return the Camera object itself
      */
     public Camera setResolution(int nX, int nY) {
         if (nX <= 0 || nY <= 0) {
@@ -186,6 +193,12 @@ public class Camera implements Cloneable {
         } else {
             this.rayTracer = null;
         }
+        return this;
+    }
+
+    public Camera setMultithreading(boolean useMultithreading, int threadsCount) {
+        this.useMultithreading = useMultithreading;
+        this.threadsCount = threadsCount;
         return this;
     }
 
@@ -227,7 +240,6 @@ public class Camera implements Cloneable {
         return this;
     }
 
-
     /**
      * Draws a grid on the image.
      * The grid will only color the lines, leaving the other pixels unchanged.
@@ -254,7 +266,6 @@ public class Camera implements Cloneable {
         // Return the Camera object for chaining
         return this;
     }
-
 
     /**
      * Write the image to file
@@ -284,6 +295,14 @@ public class Camera implements Cloneable {
         return this.p0;
     }
 
+    public int getNX() {
+        return nX;
+    }
+
+    public int getNY() {
+        return nY;
+    }
+
     @Override
     protected Camera clone() {
         try {
@@ -297,9 +316,11 @@ public class Camera implements Cloneable {
     public static Builder getBuilder() {
         return new Builder();
     }
+
     protected void setP0(Point p0) {
         this.p0 = p0;
     }
+
     protected void castRayDOF(int j, int i) {
         List<Ray> rays = constructRays(nX, nY, j, i);
         Color color = rayTracer.traceRay(rays);
@@ -311,9 +332,6 @@ public class Camera implements Cloneable {
         rays.add(constructRay(nX, nY, j, i));
         return rays;
     }
-
-
-
 
     // Builder class for Camera------------------------------------------------------------------
     public static class Builder {
@@ -396,14 +414,12 @@ public class Camera implements Cloneable {
                 if (camera.vTo == null || camera.vUp == null) {
                     throw new java.util.MissingResourceException("Missing direction vectors", "Camera", "vTo/vUp");
                 }
-
-                    camera.vRight = camera.vTo.crossProduct(camera.vUp).normalize();
+                camera.vRight = camera.vTo.crossProduct(camera.vUp).normalize();
             }
             if (camera.width == 0 || camera.height == 0 || camera.distance == 0) {
                 throw new java.util.MissingResourceException("Missing view plane size or distance", "Camera", "width/height/distance");
             }
             return (Camera) camera.clone();
         }
-
     }
 }
