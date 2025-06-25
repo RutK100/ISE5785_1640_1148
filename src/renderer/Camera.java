@@ -3,13 +3,9 @@ package renderer;
 import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;
-import primitives.Color; // עבור color
-import static primitives.Point.ZERO;
+import primitives.Color;
 import static primitives.Util.isZero;
-import renderer.ImageWriter; // הוספנו את ImageWriter
-import renderer.RayTracerBase; // הוספנו את RayTracerBase
 import scene.Scene;
-
 import java.util.LinkedList;
 import java.util.List;
 
@@ -24,17 +20,16 @@ public class Camera implements Cloneable {
     protected double width = 0;
     protected double height = 0;
     protected double distance = 0;
-    protected ImageWriter imageWriter; // שדה עבור ImageWriter
-    protected RayTracerBase rayTracer; // שדה עבור RayTracerBase
-    protected int nX; // רזולוציית התמונה
-    protected int nY; // רזולוציית התמונה
+    protected ImageWriter imageWriter;
+    protected RayTracerBase rayTracer;
+    protected int nX; // resolution
+    protected int nY; // resolution
     // new for ASS
     protected boolean isAdaptiveSuperSamplingOn = false;
     protected int adaptiveDepth = 0; // 0 = off
-
     //new for MT
     protected boolean useMultithreading = false;
-    protected int threadsCount = 0; // 0 אומר לבחור אוטומטית לפי המעבד
+    protected int threadsCount = 0; // 0 for automate
 
     /**
      * Private default constructor

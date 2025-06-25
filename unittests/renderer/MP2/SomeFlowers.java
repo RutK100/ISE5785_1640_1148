@@ -15,7 +15,7 @@ import scene.Scene;
 /**
  * Test class for rendering a beautiful scene of flowers in a vase
  */
-class preMP2_X_DOF {
+class SomeFlowers {
     private static Scene scene = new Scene("Flowers");
 
     /**
@@ -66,7 +66,7 @@ class preMP2_X_DOF {
                 .build();
 
                 camera.renderImage();
-         camera.writeToImage("MP1");
+         camera.writeToImage("SomeFlowers");
     }
 
     /**

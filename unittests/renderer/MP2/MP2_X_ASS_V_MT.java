@@ -25,7 +25,7 @@ class MP2_X_ASS_V_MT {
      */
     @Test
     void flowersInVase() {
-        scene = new Scene("MP2_X_ASS_V_MT")
+        scene = new Scene("sence")
                 .setAmbientLight(new AmbientLight(new Color(60, 55, 50))); // Warm ambient light
 
         // Create scene components
@@ -85,15 +85,17 @@ class MP2_X_ASS_V_MT {
                 .setVpSize(250, 250)
                 .setResolution(800, 800)
                 .setRayTracer(scene, RayTracerType.SIMPLE)
-                .setApertureSize(30)
+                .setApertureSize(0)
                 .setFocalDistance(622.2)
-                .setNumOfRays(150)
+                .setNumOfRays(1)
                 .setMultithreading(true, 0) // Enable multithreading with auto thread count
                 .build();
+        //no ASS
+        camera2.setAdaptiveSuperSampling(false);
 
         camera2.renderImageDOF();
-        camera2.writeToImage("MP2_X_ASS_V_MT");
-        camera2.setAdaptiveSuperSampling(false);
+        camera2.writeToImage("3MP2_X_ASS_V_MT");
+
     }
 
     /**
