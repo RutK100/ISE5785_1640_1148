@@ -42,13 +42,18 @@ public class Triangle extends Polygon
         Vector v2 = vertices.get(1).subtract(p0);
         Vector v3 = vertices.get(2).subtract(p0);
 
-        double t1 = v.dotProduct(v1.crossProduct(v2).normalize());
-        if (isZero(t1)) return null;
+        double t1, t2, t3;
+        try {
+            t1 = v.dotProduct(v1.crossProduct(v2).normalize());
+            if (isZero(t1)) return null;
 
-        double t2 = v.dotProduct(v2.crossProduct(v3).normalize());
-        if (isZero(t2)) return null;
+            t2 = v.dotProduct(v2.crossProduct(v3).normalize());
+            if (isZero(t2)) return null;
 
-        double t3 = v.dotProduct(v3.crossProduct(v1).normalize());
+            t3 = v.dotProduct(v3.crossProduct(v1).normalize());
+        } catch (IllegalArgumentException e) {
+            return null; // ray starts on the line of an edge
+        }
 
         // If all signs are the same → point is inside the triangle
         if ((t1 > 0 && t2 > 0 && t3 > 0) || (t1 < 0 && t2 < 0 && t3 < 0)) {

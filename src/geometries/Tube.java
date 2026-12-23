@@ -84,7 +84,8 @@ public class Tube extends RadialGeometry {
         // Calculate components perpendicular to axis
         Vector vVa;
         try {
-            vVa = v.subtract(va.scale(v.dotProduct(va)));
+            double vDotVa = v.dotProduct(va);
+            vVa = vDotVa == 0 ? v : v.subtract(va.scale(vDotVa));
         } catch (IllegalArgumentException e) {
             // Ray is parallel to axis - no intersections
             return null;
@@ -93,7 +94,8 @@ public class Tube extends RadialGeometry {
         Vector deltaPVa = null;
         if (deltaP != null) {
             try {
-                deltaPVa = deltaP.subtract(va.scale(deltaP.dotProduct(va)));
+                double deltaPDotVa = deltaP.dotProduct(va);
+                deltaPVa = deltaPDotVa == 0 ? deltaP : deltaP.subtract(va.scale(deltaPDotVa));
             } catch (IllegalArgumentException e) {
                 // deltaP is parallel to axis
                 deltaPVa = null;

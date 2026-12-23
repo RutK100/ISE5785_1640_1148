@@ -106,7 +106,12 @@ public class Polygon extends Geometry {
          Vector edge1 = vi.subtract(p0);
          Vector edge2 = vj.subtract(p0);
 
-         Vector cross = edge1.crossProduct(edge2);
+         Vector cross;
+         try {
+            cross = edge1.crossProduct(edge2);
+         } catch (IllegalArgumentException e) {
+            return null; // ray starts on the line of the edge
+         }
          double dot = alignZero(dir.dotProduct(cross));
 
          if (isZero(dot)) return null; // on edge

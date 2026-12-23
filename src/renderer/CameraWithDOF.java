@@ -163,10 +163,9 @@ public class CameraWithDOF extends Camera {
         Random rand = threadLocalRand.get(); // Get thread-local random instance
 
         // Calculate pixel center position on view plane
-        Point pixelCenter = getP0()
-                .add(getvTo().scale(distance))
-                .add(getvRight().scale(x))
-                .add(getvUp().scale(y));
+        Point pixelCenter = getP0().add(getvTo().scale(distance));
+        if (x != 0) pixelCenter = pixelCenter.add(getvRight().scale(x));
+        if (y != 0) pixelCenter = pixelCenter.add(getvUp().scale(y));
 
         // If no DOF effect needed, return single ray
         if (numOfRays == 1 || apertureSize == 0) {
